@@ -144,3 +144,15 @@ test("F09: punkty bardzo daleko (Rzym i Dolomity) → małe przybliżenie, wszys
   assert.ok(u.kafelki.length <= 12, `${u.kafelki.length} kafelków`);
   assert.equal(new Set(u.kafelki.map((k) => k.adres)).size, u.kafelki.length, "bez powtórzeń");
 });
+
+test("F09: style kafelków mapy dotyczą tylko .mapa — lista „jak to działa” na Odkrywaj (też .kafelki) zostaje w układzie strony", () => {
+  const css = fs.readFileSync(new URL("../style.css", import.meta.url), "utf8");
+  // Każda reguła z .kafelki i position: absolute musi zaczynać się od .mapa (błąd po F09: kafelki na E1 rozciągnięte na całą stronę).
+  const reguly = [...css.matchAll(/\n([^{}\n]*\.kafelki[^{}\n]*)\{([^}]*)\}/g)];
+  assert.ok(reguly.length >= 3);
+  for (const [, selektor, cialo] of reguly) {
+    if (/position:\s*absolute/.test(cialo)) assert.match(selektor.trim(), /^\.mapa /, selektor.trim());
+  }
+  // Lista na Odkrywaj ma własną regułę bez pozycjonowania.
+  assert.match(css, /\n\.kafelki \{ display: grid;[^}]*\}/);
+});

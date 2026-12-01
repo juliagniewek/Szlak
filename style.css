@@ -785,8 +785,9 @@ body:has(.okno[open]) { overflow: hidden; }
 }
 .mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Podkład OpenStreetMap (F09, DEC-26): kafelki pod liniami i pinezkami; siatka tylko gdy żaden kafelek się nie wczytał */
-.kafelki { position: absolute; inset: 0; }
-.kafelki img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+/* Tylko w .mapa: klasa .kafelki to też lista „jak to działa” na Odkrywaj (DEC-24) */
+.mapa .kafelki { position: absolute; inset: 0; }
+.mapa .kafelki img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
 .mapa:has(.kafelki img) .siatka { display: none; }
 /* Podpis nad pinezkami (z-index 2 > 1): zasady OSM wymagają podpisu nieukrytego pod elementami strony (weryfikacja F09, I1) */
 .podpis-osm {
