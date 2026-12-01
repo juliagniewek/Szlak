@@ -305,6 +305,7 @@ Wcześniej: F02 zbudowana 25.11.2026: serce na kartach i w E3, licznik w menu, k
 
 ## Wnioski
 Trail-code działa; wnioski z sesji są w `.trail/learnings/`.
+- DEC-23 (01.12.2026): kolor akcentu `--sage` musi mieć na tle `--cream` kontrast poniżej 4,5:1, bo test „etykiety kategorii używają ciemnej szałwii” w `tests/wyglad.test.js` pilnuje założenia DEC-18 (akcent na ikony i paski, mały tekst w `--sage-dark`). Ciemna zieleń `#2F6B3F` (5,6:1) łamała ten test, więc akcentem został `#3A8A4A` (3,8:1). Nowy akcent: z tłem poniżej 4,5:1 i co najmniej 3:1 dla fokusu. Zapisane tutaj, bo Trail-code w tej sesji dopisywał wniosek do istniejącego learningu MVP-2.
 
 ## 12. Pytania z Fazy A — odpowiedzi właścicielki (24.11.2026)
 - P1 podpisy zdjęć: tak → DEC-13 (sekcja 6 specyfikacji, F00, F01, design.md).
