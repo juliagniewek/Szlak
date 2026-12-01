@@ -8,7 +8,7 @@ import { wczytaj, zatwierdz, atrapaPamieci } from "../src/magazyn.js";
 import { dodajPunkty, podroz } from "../src/stan.js";
 import {
   widokDodawania, listaDodawania, przyciskiDodawania, wylosujMiejsca, kierunekZKatalogu, czyJesienZima,
-  opisLosowania, komunikatLosowania, LICZBA_LOSOWANYCH
+  opisLosowania, komunikatLosowania, losujWOknie, LICZBA_LOSOWANYCH
 } from "../src/widoki/dodaj-miejsca.js";
 import { MIEJSCA, miejsce } from "../src/dane/katalog.js";
 import { zestawTestowy } from "../src/dane/zestaw-testowy.js";
@@ -74,7 +74,9 @@ test("F08-KA2: „Wylosuj 3 miejsca” zaznacza 3 różne miejsca z Rzymu spoza 
   assert.match(tekst(przyciskiDodawania(ID, wybrane.size)), />Dodaj \(3\)<\/button>/);
   const okno = tekst(listaDodawania(stan, p, "", wybrane));
   for (const id of wybrane) assert.match(okno, new RegExp(`data-id="${id}" checked>`));
-  assert.equal(komunikatLosowania(p, 3), "Wylosowano 3 miejsca. Sprawdź je i kliknij „Dodaj (n)”.");
+  // Weryfikacja F08, W2 (zgoda właścicielki 01.12.2026): w komunikacie liczba z przycisku zamiast „(n)”.
+  assert.equal(komunikatLosowania(p, 3), "Wylosowano 3 miejsca. Sprawdź je i kliknij „Dodaj (3)”.");
+  assert.equal(komunikatLosowania(p, 3, 5), "Wylosowano 3 miejsca. Sprawdź je i kliknij „Dodaj (5)”.");
 
   // Dopiero „Dodaj (3)” zmienia podróż.
   const { stan: nowy, dodano } = dodajPunkty(stan, ID, [...wybrane]);
@@ -119,7 +121,7 @@ test("F08-KA4: zostały 2 miejsca → losuje 2; nie zostało nic → brak zmian 
   const wynik = wylosujMiejsca(p, wybrane, losowanie(0.4));
   assert.equal(wynik.length, 2);
   assert.deepEqual([...wynik].sort(), wolne.slice(-2).sort());
-  assert.equal(komunikatLosowania(p, 1), "Wylosowano 1 miejsce. Sprawdź je i kliknij „Dodaj (n)”.");
+  assert.equal(komunikatLosowania(p, 1), "Wylosowano 1 miejsce. Sprawdź je i kliknij „Dodaj (1)”.");
 
   const wszystkie = new Set(wolne);
   assert.deepEqual(wylosujMiejsca(p, wszystkie), []);
@@ -172,4 +174,20 @@ test("F08: nazwa kierunku w nagłówku grupy jest tekstem, nie kodem strony", ()
   // Kierunek dopasowany do katalogu to zawsze nazwa z katalogu; wpis użytkownika nie trafia do nagłówka.
   const kod = tekst(listaDodawania(stan, { ...p, kierunek: "rzym" }, "<img src=x>", new Set()));
   assert.ok(!kod.includes("<img src=x>"));
+});
+
+test("weryfikacja F08, W1: losowanie przy wpisanym haśle czyści hasło i wylosowane miejsca są widoczne i zaznaczone", () => {
+  const { stan, p } = start();
+  const przed = { idPodrozy: ID, fraza: "lizbona", wybrane: new Set(["lis-belem"]) };
+  assert.ok(miejsce("lis-belem"), "miejsce z katalogu");
+  const { okno, wylosowane } = losujWOknie(p, przed, losowanie(0.3, 0.6));
+  assert.equal(okno.fraza, "");
+  assert.equal(wylosowane.length, LICZBA_LOSOWANYCH);
+  for (const id of przed.wybrane) assert.ok(okno.wybrane.has(id), "wcześniejszy wybór zostaje");
+  assert.equal(okno.wybrane.size, przed.wybrane.size + wylosowane.length);
+  assert.equal(przed.fraza, "lizbona", "stan okna przed losowaniem bez zmian");
+  const kod = tekst(listaDodawania(stan, p, okno.fraza, okno.wybrane));
+  for (const id of wylosowane) assert.match(kod, new RegExp(`data-id="${id}" checked>`), `${id} widoczne i zaznaczone`);
+  assert.equal(komunikatLosowania(p, wylosowane.length, okno.wybrane.size),
+    `Wylosowano 3 miejsca. Sprawdź je i kliknij „Dodaj (${okno.wybrane.size})”.`);
 });

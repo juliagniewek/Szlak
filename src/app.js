@@ -23,7 +23,7 @@ import {
 import { widokFormularzaPodrozy, wartosciNowej, wartosciEdycji } from "./widoki/formularz-podrozy.js";
 import { komunikatUsunieciaPunktu, komunikatDodaniaMiejsc, NIEDOSTEPNE, EKRAN_PODROZY, panelMapy } from "./widoki/plan.js";
 import { przelaczPodswietlenie } from "./mapa.js";
-import { widokDodawania, listaDodawania, przyciskiDodawania, wylosujMiejsca, komunikatLosowania } from "./widoki/dodaj-miejsca.js";
+import { widokDodawania, listaDodawania, przyciskiDodawania, losujWOknie, komunikatLosowania } from "./widoki/dodaj-miejsca.js";
 import { widokSzukaj, listaWynikow, tekstLiczbyWynikow } from "./widoki/szukaj.js";
 import { wynikiSzukania, pustyStanSzukania, zmienFiltr, wyczysc } from "./szukaj.js";
 
@@ -516,12 +516,15 @@ function wybierzDoDodania(cel) {
 function losujDoDodania() {
   const p = dodawanie && podroz(stan, dodawanie.idPodrozy);
   if (!p) return;
-  const wylosowane = wylosujMiejsca(p, dodawanie.wybrane);
-  for (const id of wylosowane) dodawanie.wybrane.add(id);
-  oknoDodawania.querySelector("#lista-dodawania").innerHTML = listaDodawania(stan, p, dodawanie.fraza, dodawanie.wybrane).toString();
+  const { okno, wylosowane } = losujWOknie(p, dodawanie);
+  dodawanie = okno;
+  // Hasło czyszczone, żeby wylosowane miejsca były widoczne na liście (weryfikacja F08, W1).
+  const pole = oknoDodawania.querySelector("#pole-szukaj-dodawanie");
+  if (pole) pole.value = "";
+  oknoDodawania.querySelector("#lista-dodawania").innerHTML = listaDodawania(stan, p, "", dodawanie.wybrane).toString();
   oknoDodawania.querySelector("#akcje-dodawania").innerHTML =
     przyciskiDodawania(dodawanie.idPodrozy, dodawanie.wybrane.size).toString();
-  pokazKomunikat(komunikatLosowania(p, wylosowane.length));
+  pokazKomunikat(komunikatLosowania(p, wylosowane.length, dodawanie.wybrane.size));
 }
 
 function potwierdzDodawanie() {

@@ -83,11 +83,24 @@ export function opisLosowania(p) {
   return `Losuję z: ${kierunek}${czyJesienZima(p) ? " · najpierw miejsca na jesień i zimę" : ""}`;
 }
 
-/** Komunikat po losowaniu (F08, pkt 5). */
-export function komunikatLosowania(p, liczba) {
+/**
+ * Komunikat po losowaniu (F08, pkt 5). `razem`: liczba wszystkich zaznaczonych, taka jak na przycisku „Dodaj (n)”
+ * (weryfikacja F08, W2: w komunikacie liczba, nie litera n).
+ */
+export function komunikatLosowania(p, liczba, razem = liczba) {
   if (!liczba) return `Wszystkie miejsca z kierunku ${kierunekZKatalogu(p)} są już w podróży albo zaznaczone.`;
   const slowo = liczba === 1 ? "miejsce" : "miejsca";
-  return `Wylosowano ${liczba} ${slowo}. Sprawdź je i kliknij „Dodaj (n)”.`;
+  return `Wylosowano ${liczba} ${slowo}. Sprawdź je i kliknij „Dodaj (${razem})”.`;
+}
+
+/**
+ * Losowanie w otwartym oknie E8: czyści hasło wyszukiwania, żeby wylosowane miejsca były widoczne
+ * w grupie „Z kierunku” (weryfikacja F08, W1, wariant a), i dokłada je do zaznaczonych.
+ * Zwraca nowy stan okna { fraza: "", wybrane } i listę wylosowanych id; nie zmienia podróży.
+ */
+export function losujWOknie(p, okno, losuj = Math.random) {
+  const wylosowane = wylosujMiejsca(p, okno.wybrane, losuj);
+  return { okno: { ...okno, fraza: "", wybrane: new Set([...okno.wybrane, ...wylosowane]) }, wylosowane };
 }
 
 /**
