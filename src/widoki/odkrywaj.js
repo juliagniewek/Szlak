@@ -41,7 +41,7 @@ export function adresKategorii(kategoria) {
 /** Chipy kategorii na E1: kliknięcie otwiera E2 z wybraną kategorią (F03, pkt 5). */
 export function chipyKategorii() {
   return html`
-    <ul class="chipy">
+    <ul class="chipy zakladki">
       ${Object.entries(KATEGORIE).map(([id, k]) => html`
         <li><a class="chip" href="${adresKategorii(id)}">${ikona(k.ikona, 18)}${k.etykieta}</a></li>`)}
     </ul>`;

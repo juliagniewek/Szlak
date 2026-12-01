@@ -132,7 +132,11 @@ test("pkt 1: menu ma sekcję Szukaj z lupą i kolorem sekcji; jest aktywna na E2
   assert.match(kod, /<a class="menu-pozycja" href="#\/szukaj" data-sekcja="szukaj" style="--sekcja: var\(--sekcja-szukaj\)" aria-current="page">/);
   assert.ok(kod.includes('<circle cx="11" cy="11" r="7"/>'), "ikona lupy");
   const css = fs.readFileSync(new URL("../style.css", import.meta.url), "utf8");
-  assert.match(css, /--sekcja-szukaj: #4F6D8A;/);
+  // Kolor sekcji jak w design.md (DEC-23; za zgodą właścicielki test porównuje z design.md zamiast stałej wartości).
+  const design = fs.readFileSync(new URL("../design.md", import.meta.url), "utf8");
+  const kolorSzukaj = design.match(/- Szukaj: [^`]*`(#[0-9A-Fa-f]{6})`/)?.[1];
+  assert.ok(kolorSzukaj, "kolor Szukaj w design.md");
+  assert.ok(css.includes(`--sekcja-szukaj: ${kolorSzukaj};`), `--sekcja-szukaj: ${kolorSzukaj} w style.css`);
   assert.match(css, /\.menu \{[^}]*grid-template-columns: repeat\(4, 1fr\)/, "menu dolne na 4 pozycje");
 });
 

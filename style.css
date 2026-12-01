@@ -1,38 +1,44 @@
 /* szlak. — style aplikacji. Wartości z design.md; komponenty dochodzą w kolejnych kartach. */
 
 :root {
-  /* Paleta (design.md, „Kolory”) */
-  --cream: #F7F4EE;   /* tło strony */
-  --paper: #FFFDF9;   /* karty, okna, pola formularzy */
-  --sand: #E6DED1;    /* obramowania, tło aktywnej pozycji menu */
-  --taupe: #B6A58F;   /* obrys przycisków i pól */
-  --sage: #7B8069;    /* akcent: ikony, paski, obrysy, zaznaczenie, fokus (nie do małego tekstu) */
-  --sage-dark: #666B57; /* tekst w kolorze szałwii: etykiety, liczniki (kontrast ≥ 4,5:1, DEC-18) */
-  --brown: #403A34;   /* tekst główny, przycisk główny */
-  --muted: #6F655B;   /* tekst pomocniczy */
-  --danger: #9B3B2E;  /* usuwanie */
+  /* Paleta „Las” (design.md, „Kolory”, DEC-23). Nazwy tokenów zostały po pierwszej palecie i opisują rolę, nie barwę. */
+  --cream: #EEF2EA;   /* tło strony (jasna szarozieleń) */
+  --paper: #FFFFFF;   /* karty, okna, pola formularzy */
+  --sand: #DCE5D6;    /* obramowania, tło wskazanych elementów */
+  --taupe: #9FB39B;   /* obrys przycisków i pól */
+  --sage: #3A8A4A;    /* akcent (zieleń): ikony, paski, obrysy, zaznaczenie, fokus (nie do małego tekstu) */
+  --sage-dark: #2A5E37; /* mały tekst w kolorze akcentu: etykiety, liczniki (kontrast ≥ 4,5:1, DEC-18) */
+  --brown: #14261A;   /* tekst główny, przycisk główny (prawie czarna zieleń) */
+  --muted: #55645A;   /* tekst pomocniczy */
+  --danger: #B3261E;  /* usuwanie */
 
   /* Kolory sekcji */
-  --sekcja-odkrywaj: #7B8069;
-  --sekcja-szukaj: #4F6D8A;
-  --sekcja-zapisane: #B5452F;
-  --sekcja-podroze: #403A34;
+  --sekcja-odkrywaj: #3A8A4A;
+  --sekcja-szukaj: #1F6F8B;
+  --sekcja-zapisane: #C8414B;
+  --sekcja-podroze: #A86A12;
+
+  /* Jasnozielone menu z ikonami w kolorowych kółkach (DEC-23) */
+  --menu-tlo: #DCE8D6;
+  --menu-aktywne: #FFFFFF;
+  --menu-wskazane: #E8F0E4;
+  --menu-tekst: #14261A;
 
   /* Kolory dni na mapie i w planie, w kolejności dni */
-  --dzien-1: #7B8069;
-  --dzien-2: #B0703C;
-  --dzien-3: #4F6D8A;
-  --dzien-4: #8A5A7A;
-  --dzien-5: #403A34;
-  --dzien-6: #A68A3D;
-  --dzien-7: #5E8C7A;
+  --dzien-1: #2F6B3F;
+  --dzien-2: #1F6F8B;
+  --dzien-3: #C8414B;
+  --dzien-4: #A86A12;
+  --dzien-5: #6B4FA0;
+  --dzien-6: #14261A;
+  --dzien-7: #A2557A;
 
-  /* Typografia */
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* Typografia: nagłówki bezszeryfowe, grube (DEC-23); token --serif został po pierwszej wersji */
+  --serif: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Układ */
-  --promien: 14px;
+  --promien: 20px;
   --menu-szerokosc: 220px;
   --tresc-max: 1180px;
   --odstep: 16px;
@@ -48,7 +54,7 @@ body {
   line-height: 1.5;
 }
 
-h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 8px; }  /* 32–48 px */
 h2 { font-size: 1.375rem; margin: 0 0 12px; }              /* 22 px */
 h3 { font-size: 1.0625rem; margin: 0 0 4px; }              /* 17 px */
@@ -72,10 +78,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Układ: menu dolne na telefonie, boczne od 900 px */
 .aplikacja { display: flex; min-height: 100vh; }
-main { flex: 1; min-width: 0; padding: 20px var(--odstep) 96px; }
+main { flex: 1; min-width: 0; padding: 20px var(--odstep) 112px; } /* miejsce na menu dolne (do 98 px z kółkami ikon, DEC-23) */
 .tresc { max-width: var(--tresc-max); margin: 0 auto; }
 
-.logo { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 16px; }
+.logo { font-family: var(--serif); font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 16px; }
 .logo span { color: var(--sage); }
 .menu .logo { display: none; }
 
@@ -85,8 +91,7 @@ main { flex: 1; min-width: 0; padding: 20px var(--odstep) 96px; }
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: var(--paper);
-  border-top: 1px solid var(--sand);
+  background: var(--menu-tlo);
 }
 .menu-pozycja {
   min-height: 56px;
@@ -96,17 +101,26 @@ main { flex: 1; min-width: 0; padding: 20px var(--odstep) 96px; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--muted);
+  color: var(--menu-tekst);
   text-decoration: none;
   font-size: 1rem;     /* 16 px (DEC-19) */
 }
-.menu-pozycja .ikona { color: var(--sekcja); }
-.menu-pozycja:hover { color: var(--brown); }
-/* Aktywna sekcja: piaskowe tło, pogrubienie i pasek w kolorze sekcji (design.md, zasada 2) */
+/* Ikona sekcji: biała w pełnym kółku w kolorze sekcji (DEC-23) */
+.menu-pozycja .ikona {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--sekcja);
+  color: #fff;
+}
+.menu-pozycja:hover { background: var(--menu-wskazane); }
+/* Fokus w menu ciemny: pomarańczowy obrys ma na lawendzie tylko 2,9:1 (WCAG 1.4.11 wymaga 3:1) */
+.menu :focus-visible { outline-color: var(--brown); }
+/* Aktywna sekcja: jaśniejsze tło, pogrubienie i pasek w kolorze sekcji (design.md, zasada 2) */
 .menu-pozycja[aria-current="page"] {
-  color: var(--brown);
   font-weight: 700;
-  background: var(--sand);
+  background: var(--menu-aktywne);
   box-shadow: inset 0 3px 0 var(--sekcja);
 }
 
@@ -122,8 +136,7 @@ main { flex: 1; min-width: 0; padding: 20px var(--odstep) 96px; }
     gap: 4px;
     padding: 28px 16px;
     border-top: 0;
-    border-right: 1px solid var(--sand);
-    background: var(--cream);
+    background: var(--menu-tlo);
   }
   .menu .logo { display: block; margin: 0 8px 24px; }
   .logo-gora { display: none; }
@@ -158,13 +171,13 @@ main { flex: 1; min-width: 0; padding: 20px var(--odstep) 96px; }
 a.btn { color: var(--brown); } /* przycisk-odnośnik (np. powrót z listy kierunku) bez koloru odnośnika */
 .btn:hover { background: var(--sand); }
 .btn.glowny { background: var(--brown); border-color: var(--brown); color: var(--cream); }
-.btn.glowny:hover { background: #2c2824; }
+.btn.glowny:hover { background: #24402C; }
 .btn.usun { color: var(--danger); border-color: var(--danger); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Komunikat ostrzegawczy (A5, uszkodzone dane) */
 .komunikat {
-  background: #efe8da;
+  background: #E3ECDD;
   border-left: 4px solid var(--taupe);
   padding: 10px 14px;
   border-radius: 8px;
@@ -203,27 +216,42 @@ a.btn { color: var(--brown); } /* przycisk-odnośnik (np. powrót z listy kierun
   gap: 2px;
   background-size: cover;
   background-position: center;
-  box-shadow: inset 0 -90px 60px -30px rgba(40, 34, 28, 0.7);
+  box-shadow: inset 0 -90px 60px -30px rgba(20, 38, 26, 0.7);
   transition: transform .15s;
 }
 .kierunek:hover { transform: translateY(-2px); }
 .kierunek-kraj { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
-.kierunek-nazwa { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.kierunek-nazwa { font-family: var(--serif); font-size: 1.4rem; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
 .kierunek-tekst { font-size: 0.875rem; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
 
-/* Siatka i karta miejsca (design.md: min. 200 px, odstęp 16 px; zdjęcie 16:10, ramka piaskowa) */
+/* Siatka i karta miejsca (design.md, DEC-23): duże zdjęcie 4:5 w białej ramce, nazwa i lokalizacja w białej plakietce na zdjęciu */
 .siatka { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--odstep); }
 .karta-miejsca {
-  position: relative; /* tu w F02 dojdzie serce w prawym górnym rogu zdjęcia */
+  position: relative; /* serce i pole zaznaczenia w rogach zdjęcia */
+  padding: 8px;
   background: var(--paper);
   border: 1px solid var(--sand);
   border-radius: var(--promien);
-  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(20, 38, 26, 0.06);
   transition: box-shadow .15s, transform .15s;
 }
-.karta-miejsca:hover { box-shadow: 0 6px 20px rgba(64, 58, 52, 0.12); transform: translateY(-2px); }
-.karta-zdjecie { display: block; width: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
-.karta-tresc { padding: 12px 14px 14px; }
+.karta-miejsca:hover { box-shadow: 0 6px 20px rgba(20, 38, 26, 0.14); transform: translateY(-2px); }
+.karta-zdjecie { display: block; width: 100%; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 14px; overflow: hidden; }
+.karta-miejsca .zdjecie { aspect-ratio: 4 / 5; }
+/* Na wąskim ekranie karta ma całą szerokość, więc zdjęcie 4:5 byłoby wyższe niż ekran */
+@media (max-width: 499px) { .karta-miejsca .zdjecie { aspect-ratio: 4 / 3; } }
+/* Plakietka na dole zdjęcia: białe tło, więc kontrast tekstu jak na karcie (DEC-18) */
+.karta-tresc {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(20, 38, 26, 0.18);
+}
+.karta-tresc .etykieta { margin-bottom: 2px; }
 .karta-tresc h3 { overflow-wrap: anywhere; }
 .lokalizacja { font-size: 0.875rem; color: var(--muted); margin: 0; }
 .jak-link {
@@ -239,7 +267,7 @@ a.btn { color: var(--brown); } /* przycisk-odnośnik (np. powrót z listy kierun
   display: grid;
   place-items: center;
   overflow: hidden;
-  color: rgba(255, 253, 249, 0.92);
+  color: rgba(255, 255, 255, 0.92);
 }
 .zdjecie.duze { aspect-ratio: 16 / 8; }
 .zdjecie img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -299,7 +327,7 @@ a.btn { color: var(--brown); } /* przycisk-odnośnik (np. powrót z listy kierun
   color: var(--brown);
   overflow: auto;
 }
-.okno::backdrop { background: rgba(40, 34, 28, 0.45); }
+.okno::backdrop { background: rgba(20, 38, 26, 0.45); }
 body:has(.okno[open]) { overflow: hidden; }
 .okno .zamknij { position: absolute; top: 8px; right: 8px; z-index: 1; }
 .okno-tresc { padding: 8px 20px 20px; }
@@ -317,12 +345,12 @@ body:has(.okno[open]) { overflow: hidden; }
 /* Serce na karcie: prawy górny róg zdjęcia; koło 38 px jak w prototypie, obszar kliknięcia 44×44 px */
 .serce {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 12px;
+  right: 12px;
   z-index: 1;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle, rgba(255, 253, 249, 0.92) 0 19px, transparent 19.5px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0 19px, transparent 19.5px);
 }
 .serce:hover { background: radial-gradient(circle, var(--paper) 0 19px, transparent 19.5px); }
 .serce[aria-pressed="true"], .okno .zapisz[aria-pressed="true"] .ikona { color: var(--sekcja-zapisane); }
@@ -358,7 +386,7 @@ body:has(.okno[open]) { overflow: hidden; }
 /* Komunikat (toast): ciemna pigułka u dołu ekranu, nad menu dolnym; znika po 3,5 s (design.md) */
 .toast {
   position: fixed;
-  inset: auto auto 84px 50%;
+  inset: auto auto 108px 50%;
   transform: translateX(-50%);
   margin: 0;
   border: 0;
@@ -402,15 +430,15 @@ body:has(.okno[open]) { overflow: hidden; }
 /* Pole zaznaczenia: lewy górny róg zdjęcia, obszar kliknięcia 44×44 px (DEC-14) */
 .zaznacz {
   position: absolute;
-  top: 6px;
-  left: 6px;
+  top: 12px;
+  left: 12px;
   z-index: 1;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
   cursor: pointer;
-  background: radial-gradient(circle, rgba(255, 253, 249, 0.92) 0 17px, transparent 17.5px);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0 17px, transparent 17.5px);
 }
 .zaznacz input { width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--brown); }
 .karta-miejsca.zaznaczona { border-color: var(--sage); box-shadow: 0 0 0 2px var(--sage); }
@@ -541,7 +569,7 @@ body:has(.okno[open]) { overflow: hidden; }
 }
 
 /* Numer w kolorze dnia: biały, pogrubiony, 19,2 px, czyli „duży tekst” w WCAG AA (od 18,66 px pogrubionego),
-   dla którego wystarcza kontrast 3:1. Najjaśniejszy kolor dnia (#A68A3D) ma z białym 3,3:1. */
+   dla którego wystarcza kontrast 3:1. Najjaśniejszy kolor dnia (#A86A12) ma z białym 4,4:1. */
 .numer {
   width: 32px;
   height: 32px;
@@ -596,6 +624,19 @@ body:has(.okno[open]) { overflow: hidden; }
 .chip:hover { border-color: var(--taupe); background: var(--sand); }
 .chip .ikona { color: var(--sage-dark); }
 .pusty .chipy { justify-content: center; margin: 12px 0; }
+
+/* Zakładki kategorii na Odkrywaj (DEC-23): napis z ikoną, kreska pod wskazaną; obszar kliknięcia 44 px (DEC-14) */
+.chipy.zakladki { gap: 0 4px; border-bottom: 1px solid var(--sand); }
+.zakladki .chip {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  padding: 8px 12px 6px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.zakladki .chip:hover, .zakladki .chip:focus-visible { color: var(--brown); border-bottom-color: var(--sage); background: none; }
 
 /* Pole hasła i filtry: jedna kolumna na telefonie; od 700 px pole hasła w całym wierszu, pod nim 4 listy
    (w jednym rzędzie z hasłem, jak w prototypie, napisy „Wszystkie” obcinały się przy 1024 px) */
@@ -698,7 +739,7 @@ body:has(.okno[open]) { overflow: hidden; }
    (reguły niżej) nadal wynoszą je na wierzch. */
 .pinezka:has(.kolko-puste) { z-index: 0; }
 .pinezka:hover, .pinezka:focus-visible { z-index: 2; }
-.pinezka .numer { box-shadow: 0 0 0 2px var(--paper), 0 1px 3px rgba(64, 58, 52, 0.35); }
+.pinezka .numer { box-shadow: 0 0 0 2px var(--paper), 0 1px 3px rgba(20, 38, 26, 0.35); }
 /* Aktywna pinezka: większa, z obwódką i podpisem z nazwą (design.md) */
 .pinezka.aktywna { z-index: 3; }
 .pinezka.aktywna .numer { width: 40px; height: 40px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--brown); }
@@ -712,7 +753,7 @@ body:has(.okno[open]) { overflow: hidden; }
   padding: 2px 8px;
   border-radius: 8px;
   background: var(--paper);
-  box-shadow: 0 1px 3px rgba(64, 58, 52, 0.35);
+  box-shadow: 0 1px 3px rgba(20, 38, 26, 0.35);
   color: var(--brown);
   font-weight: 600;
   line-height: 1.3;

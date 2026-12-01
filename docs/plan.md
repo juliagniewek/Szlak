@@ -273,11 +273,15 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 - Zdjęcia skopiowane do repozytorium zamiast osadzania z Wikimedia (zalecane przez Commons, usuwa R3 i R-T2).
 - Automatyczne testy w prawdziwej przeglądarce (wymagałyby narzędzia spoza DEC-10).
 - Konta i synchronizacja (DEC-1), prawdziwa mapa (DEC-9).
+- Nazwy tokenów kolorów według roli zamiast barwy (np. `--sage` → `--akcent`, `--brown` → `--tekst`); po DEC-23 nazwy opisują starą paletę. Zmiana obejmuje style.css i testy wyglądu (decyzja właścicielki 01.12.2026: później).
+- Gradienty kategorii w `src/dane/katalog.js` (tło karty bez zdjęcia) mają jeszcze ziemiste kolory pierwszej palety; do rozważenia dopasowanie do DEC-23.
 - F05: lista „Przypisz do dnia…” / „Przenieś do…” działa od razu po zmianie wyboru (jak w prototypie). W Chrome na Windows strzałka na zamkniętej liście zmienia wybór bez otwierania, więc z klawiatury trzeba listę najpierw otworzyć (Alt+↓ albo spacja). Do rozważenia: przycisk „Przenieś” obok listy.
 - (Zrobione w F03: `normalizuj()` przeniesiona do `src/szukaj.js`, E8 jej używa.) Do rozważenia: E8 szuka bez obcinania końcówek, E2 z obcinaniem (np. „punkt widokowy” w E8 nic nie znajduje); ujednolicenie zmieniłoby zachowanie F05, więc wymaga decyzji właścicielki.
 
 ## 11. Następny krok
-Bramka prawdziwych danych odhaczona 26.11.2026 (docs/weryfikacja/MVP.md): repozytorium bez kluczy i prawdziwych danych, „O danych” na stronie, warunki usług i polityki prywatności przeczytane przez właścicielkę. Następnie: `git push` w terminalu właścicielki (publikacja zaległych commitów, docs/publikacja.md, krok 3), potem test z 2–3 osobami (R1, krok 4).
+Nowy wygląd 01.12.2026 (DEC-23, specyfikacja v1.5): paleta „Las” (zieleń, jasne szarozielone tło, białe karty), nagłówki bezszeryfowe 800, karta miejsca ze zdjęciem 4:5 i białą plakietką z nazwą, zakładki kategorii z kreską na E1, jasnozielone menu z ikonami w kolorowych kółkach i z podpisami. Zmiany w `style.css`, `design.md` i klasa `zakladki` w `chipyKategorii()` (`src/widoki/odkrywaj.js`). Test koloru Szukaj (F03, pkt 1) porównuje teraz kolor z design.md (zgoda właścicielki). Testy 150/150. Następnie: `git push` w terminalu właścicielki (publikuje nowy wygląd), potem test z 2–3 osobami (R1, docs/publikacja.md, krok 4).
+
+Wcześniej: Bramka prawdziwych danych odhaczona 26.11.2026 (docs/weryfikacja/MVP.md): repozytorium bez kluczy i prawdziwych danych, „O danych” na stronie, warunki usług i polityki prywatności przeczytane przez właścicielkę. Następnie: `git push` w terminalu właścicielki (publikacja zaległych commitów, docs/publikacja.md, krok 3), potem test z 2–3 osobami (R1, krok 4).
 
 Wcześniej: I3 z F01 rozstrzygnięte 26.11.2026 (DEC-22, specyfikacja v1.4): nazwa licencji w podpisie zdjęcia i w „Źródłach zdjęć” prowadzi do tekstu licencji na creativecommons.org (`adresLicencji()` w `src/dane/katalog.js`, `nazwaLicencji()` w `src/widoki/odkrywaj.js`); testy 150/150. Dwa testy KA7 z F01 sprawdzają teraz widoczny tekst bez znaczników (napis bez zmian). Następnie: bramka prawdziwych danych (docs/publikacja.md, krok 2), potem `git push`.
 
