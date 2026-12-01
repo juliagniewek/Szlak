@@ -578,6 +578,12 @@ document.addEventListener("click", (zdarzenie) => {
   const akcja = cel.dataset.akcja;
   if (akcja === "otworz-miejsce") otworzMiejsce(cel.dataset.id, cel);
   else if (akcja === "zamknij-okno") okno.close();
+  else if (akcja === "przewin-kierunki") {
+    // Strzałki panelu kierunków (DEC-24): przewinięcie o szerokość jednej karty z odstępem.
+    const rzad = document.getElementById("kierunki");
+    const karta = rzad?.querySelector(".kierunek");
+    if (rzad && karta) rzad.scrollBy({ left: Number(cel.dataset.kierunek) * (karta.offsetWidth + 16), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   else if (akcja === "przelacz-zapis") przelaczZapisMiejsca(cel.dataset.id, cel);
   else if (akcja === "nowa-podroz") {
     const m = cel.dataset.id ? miejsce(cel.dataset.id) : null;

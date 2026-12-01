@@ -174,3 +174,40 @@ test("zdjęcia tylko w szerokościach 500 (karty, kierunki) i 960 (okno)", () =>
   const szerokosci = new Set([...kod.matchAll(/\/(\d+)px-/g)].map((m) => Number(m[1])));
   assert.deepEqual([...szerokosci].sort((a, b) => a - b), [500, 960]);
 });
+
+// DEC-24: nowy układ E1 i menu u góry na komputerze.
+test("DEC-24: E1 zaczyna się dużym zdjęciem z H1 i odnośnikami do Szukaj i Podróży", async () => {
+  const { KATEGORIE } = await import("../src/dane/katalog.js");
+  const kod = tekst(widokOdkrywaj());
+  assert.ok(kod.indexOf('class="glowne-zdjecie"') < kod.indexOf("<h2>"), "zdjęcie przed pierwszą sekcją");
+  assert.match(kod, /<header class="glowne-zdjecie"[^>]*>[\s\S]*<h1>Dokąd tym razem\?<\/h1>/);
+  assert.match(kod, /<a class="btn jasny" href="#\/szukaj">[\s\S]*Szukaj miejsc<\/a>/);
+  assert.match(kod, /<a class="btn jasny-obrys" href="#\/podroze">[\s\S]*Moje podróże<\/a>/);
+  assert.ok(kod.includes(KATEGORIE.natura.tlo), "gradient pod zdjęciem, gdyby się nie wczytało");
+});
+
+test("DEC-24: liczby we wstępie pochodzą z katalogu i są odmienione", async () => {
+  const { KATEGORIE } = await import("../src/dane/katalog.js");
+  const { liczbyKatalogu } = await import("../src/widoki/odkrywaj.js");
+  assert.deepEqual(liczbyKatalogu().map((l) => l.liczba), [MIEJSCA.length, KIERUNKI.length, Object.keys(KATEGORIE).length]);
+  const kod = tekst(widokOdkrywaj());
+  assert.match(kod, new RegExp(`<li><strong>${MIEJSCA.length}</strong> miejsc</li>`));
+  assert.match(kod, new RegExp(`<li><strong>${KIERUNKI.length}</strong> kierunków</li>`));
+  assert.equal(policz(kod, /<li class="kafelek"/g), 3);
+});
+
+test("DEC-24: kierunki w jednym rzędzie ze strzałkami opisanymi dla czytnika ekranu", () => {
+  const kod = tekst(widokOdkrywaj());
+  assert.match(kod, /<div class="kierunki" id="kierunki">/);
+  assert.match(kod, /data-akcja="przewin-kierunki" data-kierunek="-1" aria-label="Poprzednie kierunki"/);
+  assert.match(kod, /data-akcja="przewin-kierunki" data-kierunek="1" aria-label="Następne kierunki"/);
+});
+
+test("DEC-24: menu ma przycisk „Nowa podróż” z obrysem, ukryty na telefonie", async () => {
+  const fs = await import("node:fs");
+  const kod = tekst(widokMenu("odkrywaj"));
+  assert.match(kod, /<button type="button" class="btn menu-nowa" data-akcja="nowa-podroz">\+ Nowa podróż<\/button>/);
+  assert.ok(!kod.includes("glowny"), "bez drugiego przycisku głównego na ekranie (zasada 4)");
+  const css = fs.readFileSync(new URL("../style.css", import.meta.url), "utf8");
+  assert.match(css, /\n\.menu \.menu-nowa \{ display: none; \}/);
+});

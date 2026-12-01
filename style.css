@@ -39,7 +39,7 @@
 
   /* Układ */
   --promien: 20px;
-  --menu-szerokosc: 220px;
+  --menu-wysokosc: 68px;  /* menu u góry na komputerze (DEC-24) */
   --tresc-max: 1180px;
   --odstep: 16px;
 }
@@ -124,34 +124,40 @@ main { flex: 1; min-width: 0; padding: 20px var(--odstep) 112px; } /* miejsce na
   box-shadow: inset 0 3px 0 var(--sekcja);
 }
 
+/* Przycisk „Nowa podróż” w menu: tylko na komputerze (DEC-24) */
+.menu .menu-nowa { display: none; } /* .menu podnosi wagę reguły ponad .btn { display: inline-flex } */
+
+/* Komputer: menu poziome u góry, przyklejone przy przewijaniu (DEC-24) */
 @media (min-width: 900px) {
+  html { scroll-padding-top: calc(var(--menu-wysokosc) + 16px); }
+  .aplikacja { flex-direction: column; }
   .menu {
     position: sticky;
     top: 0;
-    width: var(--menu-szerokosc);
-    height: 100vh;
-    flex: none;
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 28px 16px;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--menu-wysokosc);
+    padding: 10px max(40px, calc((100% - var(--tresc-max)) / 2));
     border-top: 0;
     background: var(--menu-tlo);
   }
-  .menu .logo { display: block; margin: 0 8px 24px; }
+  .menu .logo { display: block; margin: 0 24px 0 0; }
   .logo-gora { display: none; }
   .menu-pozycja {
     flex-direction: row;
     justify-content: flex-start;
-    gap: 10px;
+    gap: 8px;
     min-height: 44px;
-    padding: 10px 12px;
+    padding: 6px 16px 6px 6px;
     font-size: 1rem;   /* 16 px (DEC-19) */
-    border-radius: 0 10px 10px 0;
+    border-radius: 999px;
   }
-  .menu-pozycja[aria-current="page"] { box-shadow: inset 4px 0 0 var(--sekcja); }
+  /* Aktywna sekcja: białe tło, pogrubienie i obwódka w kolorze sekcji (zasada 2) */
+  .menu-pozycja[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--sekcja); }
+  .menu .menu-nowa { display: inline-flex; margin-left: auto; }
   main { padding: 32px 40px 48px; }
-  .aplikacja { flex-direction: row; }
 }
 
 /* Przyciski: pigułka; główny ciemnobrązowy, drugorzędny biały z obrysem */
@@ -202,10 +208,62 @@ a.btn { color: var(--brown); } /* przycisk-odnośnik (np. powrót z listy kierun
 .sekcja { margin-top: 36px; }
 .sekcja > .muted { margin: -6px 0 12px; }
 
-/* Karty kierunków: duże zdjęcie z ciemnym gradientem na dole, miasto szeryfowe i kraj */
-.kierunki { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+/* Duże zdjęcie na górze E1 (DEC-24): przyciemnienie pod tekstem, więc biały tekst ma kontrast co najmniej 4,5:1 */
+.glowne-zdjecie {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 340px;
+  padding: 40px 20px;
+  border-radius: 28px;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+  background-size: cover;
+  background-position: center;
+}
+.glowne-zdjecie::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(10, 22, 14, 0.62); }
+.glowne-zdjecie h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 4rem); text-transform: uppercase; letter-spacing: 0.01em; }
+.glowne-etykieta { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; }
+.glowne-wstep { margin: 0; max-width: 520px; font-size: 1.05rem; }
+.glowne-akcje { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.btn.jasny { background: var(--paper); border-color: var(--paper); color: var(--brown); }
+.btn.jasny:hover { background: var(--sand); border-color: var(--sand); }
+a.btn.jasny-obrys, .btn.jasny-obrys { background: transparent; border-color: #fff; color: #fff; }
+.btn.jasny-obrys:hover { background: rgba(255, 255, 255, 0.15); }
+@media (min-width: 900px) { .glowne-zdjecie { min-height: 420px; } }
+
+/* Wstęp z liczbami i kafelki „jak to działa” (DEC-24) */
+.o-aplikacji { display: grid; gap: 20px; align-items: center; }
+.o-aplikacji > div > .muted { margin: 0 0 16px; max-width: 460px; }
+.liczby { display: flex; flex-wrap: wrap; gap: 12px 32px; list-style: none; margin: 0; padding: 0; color: var(--muted); }
+.liczby strong { display: block; font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--brown); }
+.kafelki { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.kafelek { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--menu-tlo); }
+.kafelek h3 { margin: 0 0 2px; }
+.kafelek p { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.kolko-ikony { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--sekcja); color: #fff; }
+@media (min-width: 900px) { .o-aplikacji { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; } }
+
+/* Panel kierunków (DEC-24): wysokie karty w jednym rzędzie przewijanym w bok */
+.panel-kierunkow { padding: 20px; border-radius: 28px; background: var(--sand); }
+.naglowek-panelu { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.naglowek-panelu h2 { margin: 0; }
+.strzalki { display: flex; gap: 4px; }
+.kierunki {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+}
+.kierunki > .kierunek { flex: 0 0 220px; scroll-snap-align: start; }
 .kierunek {
-  min-height: 150px;
+  min-height: 300px;
   padding: 16px;
   border-radius: var(--promien);
   color: #fff;
@@ -685,8 +743,8 @@ body:has(.okno[open]) { overflow: hidden; }
   .podroz-uklad[data-panel] > .panel-mapy {
     display: block;
     position: sticky;
-    top: 16px;
-    max-height: calc(100vh - 32px);
+    top: calc(var(--menu-wysokosc) + 16px); /* pod menu u góry (DEC-24) */
+    max-height: calc(100vh - var(--menu-wysokosc) - 32px);
     overflow: auto;
   }
 }

@@ -10,7 +10,8 @@ export const SEKCJE_MENU = [
   { id: "podroze", tytul: "Podróże", ikona: "walizka" }
 ];
 
-/** Pozycje menu; tylko aktywna sekcja ma aria-current="page" (wyróżnienie tłem, pogrubieniem i paskiem). */
+/** Pozycje menu; tylko aktywna sekcja ma aria-current="page" (wyróżnienie tłem, pogrubieniem i paskiem).
+ *  Na komputerze menu jest u góry i ma przycisk „Nowa podróż” z obrysem (DEC-24); na telefonie przycisk jest ukryty. */
 export function widokMenu(aktywna, liczbaZapisanych = 0) {
   return html`
     <p class="logo">szlak<span>.</span></p>
@@ -19,6 +20,7 @@ export function widokMenu(aktywna, liczbaZapisanych = 0) {
         s.id === aktywna ? html` aria-current="page"` : ""}>
         ${ikona(s.ikona)}<span>${s.tytul}${s.id === "zapisane" ? licznik(liczbaZapisanych) : ""}</span>
       </a>`)}
+    <button type="button" class="btn menu-nowa" data-akcja="nowa-podroz">+ Nowa podróż</button>
   `;
 }
 

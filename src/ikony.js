@@ -15,7 +15,9 @@ const KSZTALTY = {
   parasol: '<path d="M3 12a9 9 0 0 1 18 0zM12 12v7a2 2 0 0 1-4 0"/>',
   sztucce: '<path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M9 3v6M17 3c-2 2-2 6 0 8v10"/>',
   filizanka: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>',
-  flaga: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
+  flaga: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  kalendarz: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  mapa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'
 };
 
 export const NAZWY_IKON = Object.keys(KSZTALTY);

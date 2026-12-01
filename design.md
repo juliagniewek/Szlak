@@ -50,7 +50,7 @@ Paleta „Las” (DEC-23, 01.12.2026). Nazwy tokenów zostały po pierwszej pale
 ## Układ
 
 - **Komputer** (główny cel, od 900 px):
-  - stałe menu boczne o szerokości 220 px,
+  - menu poziome u góry, przyklejone przy przewijaniu: logo, 4 sekcje z ikonami w kółkach i podpisami, przycisk „Nowa podróż” z obrysem (DEC-24),
   - treść o maksymalnej szerokości 1180 px,
   - plan podróży w dwóch kolumnach: plan po lewej, mapa po prawej, przyklejona przy przewijaniu.
 - **Telefon:**
@@ -58,6 +58,12 @@ Paleta „Las” (DEC-23, 01.12.2026). Nazwy tokenów zostały po pierwszej pale
   - plan i mapa przełączane zakładkami,
   - margines boczny 16 px, bez poziomego przewijania.
 - **Siatka kart:** automatyczne kolumny, minimum 200 px na kartę, odstęp 16 px.
+- **Odkrywaj (E1, DEC-24)**, od góry:
+  - duże zdjęcie na całą szerokość treści, zaokrąglone 28 px, przyciemnione; na nim nagłówek H1 wersalikami (do 64 px), wstęp i dwa przyciski: „Szukaj miejsc” (biały) i „Moje podróże” (biały obrys),
+  - wstęp z liczbami z katalogu (miejsca, kierunki, kategorie) po lewej i 3 kafelki z ikonami po prawej (na telefonie jeden pod drugim),
+  - kategorie (zakładki z kreską),
+  - panel „Wyróżnione kierunki” w kolorze `--sand`, zaokrąglony 28 px: wysokie karty kierunków (220 × 300 px) w rzędzie przewijanym w bok, strzałki ‹ › w nagłówku panelu,
+  - sekcje miejsc i „Źródła zdjęć” jak dotąd.
 
 ## Komponenty
 
@@ -68,7 +74,8 @@ Paleta „Las” (DEC-23, 01.12.2026). Nazwy tokenów zostały po pierwszej pale
   - na dole zdjęcia biała plakietka z cieniem: kategoria, nazwa i lokalizacja,
   - zaokrąglenie 20 px, cienka ramka w kolorze `--sand` i delikatny cień,
   - po najechaniu karta lekko się unosi i dostaje mocniejszy cień.
-- **Karta kierunku:** duże zdjęcie z ciemnym gradientem na dole, a na nim nazwa miasta (gruba, bezszeryfowa) i kraj.
+- **Karta kierunku:** wysokie zdjęcie z ciemnym gradientem na dole, a na nim kraj, nazwa miasta (gruba, bezszeryfowa) i krótki opis.
+- **Kafelek „jak to działa”:** tło `--menu-tlo`, ikona w kółku w kolorze sekcji, tytuł i jedno zdanie.
 - **Przyciski:** zaokrąglone w pigułkę.
   - Główny: prawie czarny (`--brown`) z jasnym tekstem.
   - Drugorzędny: biały z obrysem.

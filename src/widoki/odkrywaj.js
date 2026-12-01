@@ -3,6 +3,7 @@
 import { html } from "../html.js";
 import { ikona } from "../ikony.js";
 import { MIEJSCA, KIERUNKI, KATEGORIE, adresZdjecia, adresStronyPliku, adresLicencji } from "../dane/katalog.js";
+import { odmiana } from "../daty.js";
 
 /**
  * Nazwa licencji zdjęcia jako odnośnik do jej tekstu na creativecommons.org (DEC-22);
@@ -155,21 +156,84 @@ export function widokOdkrywaj(miasto = null, zapisane = new Set()) {
   return miasto === null ? widokGlowny(zapisane) : widokKierunku(miasto, zapisane);
 }
 
+/** Liczby z katalogu do wstępu E1 (DEC-24), np. [{ liczba: 41, opis: "miejsc" }, …]. */
+export function liczbyKatalogu() {
+  const kategorie = Object.keys(KATEGORIE).length;
+  return [
+    { liczba: MIEJSCA.length, opis: odmiana(MIEJSCA.length, "miejsce", "miejsca", "miejsc") },
+    { liczba: KIERUNKI.length, opis: odmiana(KIERUNKI.length, "kierunek", "kierunki", "kierunków") },
+    { liczba: kategorie, opis: odmiana(kategorie, "kategoria", "kategorie", "kategorii") }
+  ];
+}
+
+const KAFELKI = [
+  { ikona: "serce", sekcja: "zapisane", tytul: "Zapisuj inspiracje", tekst: "Serce przy miejscu dodaje je do Zapisanych." },
+  { ikona: "kalendarz", sekcja: "podroze", tytul: "Rozkładaj na dni", tekst: "Z zapisanych miejsc tworzysz podróż i plan dni." },
+  { ikona: "mapa", sekcja: "szukaj", tytul: "Oglądaj trasę", tekst: "Mapa pokazuje kolejność punktów każdego dnia." }
+];
+
+/** Duże zdjęcie na górze E1: pierwszy kierunek z katalogu, nagłówek i dwa odnośniki (DEC-24). */
+function widokZdjeciaGlownego() {
+  const k = KIERUNKI[0];
+  const adres = k?.zdjecie ? adresZdjecia(k.zdjecie, 960) : null;
+  const tlo = KATEGORIE.natura.tlo;
+  return html`
+    <header class="glowne-zdjecie" style="background-image: ${adres ? `url("${adres}"), ` : ""}${tlo}">
+      <p class="glowne-etykieta">Odkrywaj</p>
+      <h1>Dokąd tym razem?</h1>
+      <p class="glowne-wstep">Zbieraj miejsca, które Cię inspirują, a potem zamień je w plan wyjazdu.</p>
+      <div class="glowne-akcje">
+        <a class="btn jasny" href="#/szukaj">${ikona("lupa", 18)}Szukaj miejsc</a>
+        <a class="btn jasny-obrys" href="#/podroze">${ikona("walizka", 18)}Moje podróże</a>
+      </div>
+    </header>`;
+}
+
+/** Wstęp z liczbami z katalogu i 3 kafelki „jak to działa” (DEC-24). */
+function widokOAplikacji() {
+  return html`
+    <section class="sekcja o-aplikacji">
+      <div>
+        <h2>Planuj wyjazd w jednym miejscu</h2>
+        <p class="muted">Bez konta i bez instalowania. Zapisane miejsca i podróże zostają w tej przeglądarce.</p>
+        <ul class="liczby">
+          ${liczbyKatalogu().map((l) => html`<li><strong>${l.liczba}</strong> ${l.opis}</li>`)}
+        </ul>
+      </div>
+      <ul class="kafelki">
+        ${KAFELKI.map((k) => html`
+          <li class="kafelek" style="--sekcja: var(--sekcja-${k.sekcja})">
+            <span class="kolko-ikony">${ikona(k.ikona)}</span>
+            <div><h3>${k.tytul}</h3><p>${k.tekst}</p></div>
+          </li>`)}
+      </ul>
+    </section>`;
+}
+
+/** Panel kierunków: jeden rząd przewijany w bok, strzałki przewijają o szerokość karty (DEC-24, app.js). */
+function widokKierunkow() {
+  return html`
+    <section class="sekcja panel-kierunkow">
+      <div class="naglowek-panelu">
+        <h2>Wyróżnione kierunki</h2>
+        <div class="strzalki">
+          <button type="button" class="przycisk-ikona" data-akcja="przewin-kierunki" data-kierunek="-1" aria-label="Poprzednie kierunki" aria-controls="kierunki">‹</button>
+          <button type="button" class="przycisk-ikona" data-akcja="przewin-kierunki" data-kierunek="1" aria-label="Następne kierunki" aria-controls="kierunki">›</button>
+        </div>
+      </div>
+      <div class="kierunki" id="kierunki">${KIERUNKI.map(kartaKierunku)}</div>
+    </section>`;
+}
+
 function widokGlowny(zapisane) {
   return html`
-    <header class="naglowek-sekcji">
-      <p class="etykieta">Odkrywaj</p>
-      <h1>Dokąd tym razem?</h1>
-      <p class="wstep">Zbieraj miejsca, które Cię inspirują, a potem zamień je w plan wyjazdu.</p>
-    </header>
+    ${widokZdjeciaGlownego()}
+    ${widokOAplikacji()}
     <section class="sekcja">
       <h2>Kategorie</h2>
       ${chipyKategorii()}
     </section>
-    <section class="sekcja">
-      <h2>Wyróżnione kierunki</h2>
-      <div class="kierunki">${KIERUNKI.map(kartaKierunku)}</div>
-    </section>
+    ${widokKierunkow()}
     ${SEKCJE_E1.map((s) => html`
       <section class="sekcja">
         <h2>${s.tytul}</h2>
