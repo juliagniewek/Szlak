@@ -81,6 +81,8 @@ test("N1: index.html ma blokadę sieci (CSP) i ładuje tylko własne pliki", () 
     "connect-src 'none'", "form-action 'none'", "base-uri 'none'"
   ]) assert.ok(csp.includes(regula), `CSP bez: ${regula}`);
   assert.ok(!/script-src[^;]*unsafe/.test(csp), "skrypty bez 'unsafe-*'");
+  // F09 (DEC-26, zgoda właścicielki 01.12.2026): obrazki tylko z Wikimedia (zdjęcia) i OpenStreetMap (kafelki mapy).
+  assert.equal(csp.match(/img-src ([^;]+)/)?.[1].trim(), "'self' https://upload.wikimedia.org https://tile.openstreetmap.org");
   const zrodla = [...strona.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]);
   for (const z of zrodla) assert.ok(!/^(https?:)?\/\//.test(z), `zewnętrzny zasób: ${z}`);
 });

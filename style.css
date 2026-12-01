@@ -783,9 +783,25 @@ body:has(.okno[open]) { overflow: hidden; }
   border-radius: 10px;
 }
 .mapa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Podkład OpenStreetMap (F09, DEC-26): kafelki pod liniami i pinezkami; siatka tylko gdy żaden kafelek się nie wczytał */
+.kafelki { position: absolute; inset: 0; }
+.kafelki img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.mapa:has(.kafelki img) .siatka { display: none; }
+.podpis-osm {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  padding: 2px 8px;
+  border-top-left-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--brown);
+  font-size: 0.75rem;
+}
+.podpis-osm a { color: var(--brown); }
 .siatka line { stroke: var(--sand); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .trasa { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.polnoc { position: absolute; top: 8px; right: 12px; color: var(--brown); font-weight: 700; }
+.polnoc { position: absolute; top: 8px; right: 12px; padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.85); color: var(--brown); font-weight: 700; }
 .mapa-pusta { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; color: var(--muted); }
 
 .pinezka {

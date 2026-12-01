@@ -212,15 +212,16 @@ test("F06-KA5: punkt bez współrzędnych nie ma pinezki, a pod mapą jest „Br
 
 // ---------- Panel, wybór „Pokaż” i przypadki brzegowe ----------
 
-test("panel: tekst o mapie schematycznej i lista pokazanych punktów z numerami", () => {
+test("panel: tekst o mapie i lista pokazanych punktów z numerami", () => {
   const p = podroz(dzien1(), ID);
   const html = kod(panelMapy(p, ekran({ pokaz: "1" })));
-  assert.equal(OPIS_MAPY, "Mapa schematyczna bez podkładu. Trasa łączy punkty liniami prostymi w kolejności z planu, "
+  // F09 (DEC-26, zgoda właścicielki 01.12.2026): podkład OpenStreetMap zamiast „Mapa schematyczna bez podkładu”.
+  assert.equal(OPIS_MAPY, "Mapa: OpenStreetMap. Trasa łączy punkty liniami prostymi w kolejności z planu, "
     + "osobno dla każdego dnia. Odległości i czasy przejazdu nie są wyznaczane.");
   assert.ok(html.includes(OPIS_MAPY));
   assert.match(html, /<ol class="lista-mapy" aria-label="Punkty na mapie">/);
   assert.deepEqual(lista(html).map((x) => x.tekst), ["1 Punkt 1: Koloseum", "2 Punkt 2: Panteon"]);
-  // Siatka i oznaczenie północy.
+  // Siatka (pod kafelkami, widoczna bez internetu) i oznaczenie północy.
   assert.match(html, /<g class="siatka">(<line [^>]+\/>)+<\/g>/);
   assert.match(html, /<span class="polnoc" aria-hidden="true">N ↑<\/span>/);
 });

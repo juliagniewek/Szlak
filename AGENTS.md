@@ -24,7 +24,7 @@
 ## Ochrona danych — zasady bezwzględne (poziom P0)
 - Dane w testach są fikcyjne albo pochodzą z katalogu miejsc (prawdziwe miejsca, bez adresów i nazw firm). Zestaw testowy opisuje F00.
 - Aplikacja nie używa kluczy. `.env` jest w `.gitignore`; nie czytasz, nie wypisujesz i nie zmieniasz `.env`.
-- Dane użytkownika (zapisane miejsca, podróże, plan) zostają w przeglądarce. Nie dodajesz wysyłania danych, analityki, liczników ani zewnętrznych skryptów. Jedyne żądania sieciowe to zdjęcia z Wikimedia Commons.
+- Dane użytkownika (zapisane miejsca, podróże, plan) zostają w przeglądarce. Nie dodajesz wysyłania danych, analityki, liczników ani zewnętrznych skryptów. Jedyne żądania sieciowe to zdjęcia z Wikimedia Commons i kafelki mapy z OpenStreetMap (DEC-26).
 - Tekst wpisany przez użytkownika wyświetlasz jako tekst, nigdy jako kod strony.
 - Nie wklejasz do rozmowy danych z przeglądarki właścicielki; błędy odtwarzasz na zestawie testowym.
 - Nic prawdziwego w repozytorium: żadnych kluczy, haseł ani danych osób. Repozytorium jest publiczne (DEC-12).

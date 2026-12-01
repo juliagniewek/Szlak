@@ -5,7 +5,7 @@
 import { html } from "../html.js";
 import { KATEGORIE } from "../dane/katalog.js";
 import { planDnia } from "../stan.js";
-import { SZEROKOSC, WYSOKOSC, pokazMapy, wpisyMapy, danePanelu } from "../mapa.js";
+import { KAFELEK, SZEROKOSC, WYSOKOSC, pokazMapy, wpisyMapy, danePanelu } from "../mapa.js";
 import {
   liczbaDni, statusPodrozy, ETYKIETY_STATUSU, zakresDat, nazwaDnia, tekstDni, tekstMiejsc
 } from "../daty.js";
@@ -108,8 +108,21 @@ function naglowek(p, dzis) {
 /** Stan ekranu E7, który trzyma app.js; nie jest zapisywany (F06: wybór dnia nie jest zapamiętywany). */
 export const EKRAN_PODROZY = Object.freeze({ pokaz: "wszystko", aktywny: null, panel: "plan" });
 
-export const OPIS_MAPY = "Mapa schematyczna bez podkładu. Trasa łączy punkty liniami prostymi w kolejności z planu, "
+export const OPIS_MAPY = "Mapa: OpenStreetMap. Trasa łączy punkty liniami prostymi w kolejności z planu, "
   + "osobno dla każdego dnia. Odległości i czasy przejazdu nie są wyznaczane.";
+/** Podpis wymagany przez licencję danych OpenStreetMap (ODbL, F09). */
+export const ADRES_PRAW_OSM = "https://www.openstreetmap.org/copyright";
+
+/** Podkład z kafelków OSM (F09): obrazki w procentach panelu; niewczytany kafelek app.js usuwa (data-kafelek), zostaje siatka. */
+function podklad(kafelki) {
+  if (!kafelki.length) return "";
+  const k = (v, calosc) => `${((v / calosc) * 100).toFixed(3)}%`;
+  return html`<div class="kafelki" aria-hidden="true">${kafelki.map((t) => html`<img src="${t.adres}" alt="" data-kafelek
+      style="left: ${k(t.lewo, SZEROKOSC)}; top: ${k(t.gora, WYSOKOSC)}; width: ${k(KAFELEK, SZEROKOSC)}; height: ${k(KAFELEK, WYSOKOSC)}">`)}</div>`;
+}
+
+/** Podpis „© Współtwórcy OpenStreetMap” w rogu mapy (F09-KA4). */
+const podpisOsm = () => html`<p class="podpis-osm">© <a href="${ADRES_PRAW_OSM}" target="_blank" rel="noopener noreferrer">Współtwórcy OpenStreetMap</a></p>`;
 export const BRAK_PUNKTOW_NA_MAPIE = "Brak punktów do pokazania na mapie";
 export const brakWspolrzednych = (nazwy) => `Brak współrzędnych, więc nie pokazano na mapie: ${nazwy.join(", ")}.`;
 
@@ -171,7 +184,7 @@ function punktListy(x, aktywny, wszystko) {
 export function panelMapy(p, ekran = EKRAN_PODROZY, wpisy = null) {
   const pokaz = pokazMapy(p, ekran.pokaz);
   const wszystko = pokaz === "wszystko";
-  const { pinezki, trasy, brak } = danePanelu(wpisy ?? wpisyMapy(p, pokaz));
+  const { pinezki, trasy, brak, kafelki } = danePanelu(wpisy ?? wpisyMapy(p, pokaz));
   const dni = Array.from({ length: liczbaDni(p) }, (_, i) => i + 1);
   return html`
     <div class="naglowek-mapy">
@@ -183,7 +196,8 @@ export function panelMapy(p, ekran = EKRAN_PODROZY, wpisy = null) {
         </select>
       </label>
     </div>
-    <div class="mapa" role="group" aria-label="Mapa schematyczna: ${wszystko ? "Cała podróż" : `Dzień ${pokaz}`}">
+    <div class="mapa" role="group" aria-label="Mapa: ${wszystko ? "Cała podróż" : `Dzień ${pokaz}`}">
+      ${podklad(kafelki)}
       <svg viewBox="0 0 ${SZEROKOSC} ${WYSOKOSC}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         ${siatka()}
         ${trasy.map(trasa)}
@@ -192,6 +206,7 @@ export function panelMapy(p, ekran = EKRAN_PODROZY, wpisy = null) {
       ${pinezki.length
         ? pinezki.map((x) => pinezka(x, ekran.aktywny))
         : html`<p class="mapa-pusta">${BRAK_PUNKTOW_NA_MAPIE}</p>`}
+      ${kafelki.length ? podpisOsm() : ""}
     </div>
     <p class="maly muted opis-mapy">${OPIS_MAPY}</p>
     ${brak.length ? html`<p class="maly brak-wspolrzednych">${brakWspolrzednych(brak)}</p>` : ""}

@@ -37,6 +37,10 @@ Werdykt ogólny: **WARNING** — specyfikację można budować. Stan po odpowied
 - Miniatury: bezpośrednie żądania działają tylko dla standardowych szerokości: 20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3840 px; inne kończą się błędem 429. Źródła: [Common thumbnail sizes](https://www.mediawiki.org/wiki/Common_thumbnail_sizes) (edycja 20.10.2026), [T414805](https://phabricator.wikimedia.org/T414805).
 - Serwery Wikimedia widzą adres IP i adres strony, z której pobrano zdjęcie (domyślnie przeglądarka wysyła tylko domenę `juliagniewek.github.io`). Zasady przechowywania: [Wikimedia Foundation Privacy Policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) — do przeczytania przez właścicielkę przed bramką prawdziwych danych.
 
+**OpenStreetMap (kafelki mapy, od F09, DEC-26) — sprawdzone 01.12.2026**
+- Adres kafelków: tylko `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (HTTPS). Wymagany widoczny podpis, np. „© OpenStreetMap contributors” z odnośnikiem do https://www.openstreetmap.org/copyright, nieukryty pod elementami strony. Strony w przeglądarce mają wysyłać nagłówek Referer; nie wolno ustawiać Referrer-Policy, która go usuwa (nasze `strict-origin` wysyła adres strony). Zakazane: pobieranie kafelków z wyprzedzeniem, do użytku offline i hurtowo. Bez gwarancji działania; dostęp może zostać zablokowany bez uprzedzenia. Źródło: [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/).
+- Dane odwiedzających: obowiązuje [OSMF Privacy Policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy) — do przeczytania przez właścicielkę przed publikacją F09 (bramka prawdziwych danych). OSMF publikuje zanonimizowane, zbiorcze statystyki kafelków.
+
 ## 3. Kierunek i struktura projektu
 
 ### 3.1 Kierunek
@@ -98,6 +102,7 @@ Q1: F06 w MVP-2 (DEC-17).
 | 6 | F03 Wyszukiwanie i filtry (MVP-2) | Średni | 0,5 wieczoru | zweryfikowana w MVP-2: WARNING |
 | 7 | F06 Mapa trasy (MVP-2) | Wysoki | 1 wieczór | zweryfikowana w MVP-2: WARNING; W1, W2 i W3 poprawione |
 | 8 | F08 Losowanie miejsc i podpowiedzi z kierunku (MVP-2, DEC-25) | Średni | 0,5 wieczoru | zweryfikowana: WARNING; W1, W2 poprawione |
+| 9 | F09 Prawdziwa mapa, podkład OpenStreetMap (MVP-2, DEC-26) | Wysoki | 1 wieczór | zbudowana 01.12.2026; czeka na weryfikację (Faza C) |
 | — | F07 Planowanie automatyczne | — | — | Później (DEC-10) |
 
 Jeśli F05 zajmie więcej niż wieczór, F03 i F06 idą do „Później” (R4, decyduje właścicielka).
@@ -266,6 +271,7 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 | F03 | Wyszukiwanie i filtry | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 5/5 |
 | F06 | Mapa trasy | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 6/6; W1 (puste kółko przykrywało numery) poprawione wariantem (a) 26.11.2026; W3 (test zależny od końców linii) i W2 (wybrana zakładka „Plan dni / Mapa” ciemnobrązowa, jak w design.md) poprawione 26.11.2026 |
 | F07 | Planowanie automatyczne | Później | przeniesiona (DEC-10) |
+| F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zbudowana 01.12.2026 (DEC-26); czeka na weryfikację |
 | F08 | Losowanie miejsc i podpowiedzi z kierunku | MVP-2 | zweryfikowana: WARNING, runda 1 (docs/weryfikacja/F08.md); kryteria 6/6; W1 (wariant a) i W2 poprawione 01.12.2026 |
 
 ## 10. Później
@@ -282,7 +288,9 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 - (Zrobione w F03: `normalizuj()` przeniesiona do `src/szukaj.js`, E8 jej używa.) Do rozważenia: E8 szuka bez obcinania końcówek, E2 z obcinaniem (np. „punkt widokowy” w E8 nic nie znajduje); ujednolicenie zmieniłoby zachowanie F05, więc wymaga decyzji właścicielki.
 
 ## 11. Następny krok
-Weryfikacja F08 01.12.2026 (docs/weryfikacja/F08.md): WARNING, kryteria 6/6, N1–N5 prawdziwe. W1 (losowanie przy wpisanym haśle zaznaczało niewidoczne miejsca) poprawione wariantem (a): `losujWOknie()` czyści hasło; W2 („Dodaj (n)” w komunikacie) poprawione: liczba z przycisku, oczekiwany wynik 2 asercji zmieniony za zgodą właścicielki. Testy 163/163. Następnie: `git push` w terminalu właścicielki, test z 2–3 osobami (R1).
+F09 zbudowana 01.12.2026 (DEC-26, specyfikacja v1.8): panel mapy ma podkład z kafelków OpenStreetMap układanych bez biblioteki (`ukladMapy()`, `pikselSwiata()`, `adresKafelka()` w `src/mapa.js`; `rzut()` to teraz Mercator, wcześniejsze testy rzutu przechodzą bez zmian), podpis „© Współtwórcy OpenStreetMap”, tekst pod mapą i nowy punkt w „O danych”. CSP `img-src` z `https://tile.openstreetmap.org`; niewczytany kafelek usuwa app.js (`data-kafelek`), wtedy widać siatkę. Zmienione za zgodą właścicielki: oczekiwana CSP, OPIS_MAPY i KA8 „O danych”. Testy 171/171 (nowy plik tests/mapa-osm.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: 8 kafelków wczytanych, siatka ukryta, podpis OSM; po zablokowaniu kafelków siatka, pinezki i N ↑ zostają. **Przed `git push`:** właścicielka czyta politykę prywatności OSMF (bramka prawdziwych danych, docs/plan.md sekcja 2), bo push publikuje mapę. Następnie: weryfikacja F09 (Faza C), `git push`, test z 2–3 osobami (R1).
+
+Wcześniej: Weryfikacja F08 01.12.2026 (docs/weryfikacja/F08.md): WARNING, kryteria 6/6, N1–N5 prawdziwe. W1 (losowanie przy wpisanym haśle zaznaczało niewidoczne miejsca) poprawione wariantem (a): `losujWOknie()` czyści hasło; W2 („Dodaj (n)” w komunikacie) poprawione: liczba z przycisku, oczekiwany wynik 2 asercji zmieniony za zgodą właścicielki. Testy 163/163. Następnie: `git push` w terminalu właścicielki, test z 2–3 osobami (R1).
 
 Wcześniej: F08 zbudowana 01.12.2026 (DEC-25, specyfikacja v1.7): w E8 grupa „Z kierunku: …” na górze i „Inne miejsca” niżej, gdy kierunek podróży jest w katalogu (`kierunekZKatalogu()`, bez wielkości liter i polskich znaków); przycisk „Wylosuj 3 miejsca” zaznacza losowe miejsca z kierunku spoza podróży (`wylosujMiejsca()`, tasowanie z wstrzykiwaną funkcją losującą), od października do marca najpierw oznaczone „jesien-zima” (`czyJesienZima()`); dodanie dopiero przez „Dodaj (n)”. Logika w `src/widoki/dodaj-miejsca.js`, akcja `losuj-miejsca` w `src/app.js`. Testy 162/162 (nowy plik tests/losowanie.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: losowanie, jedna przewijana lista z grupami, dodanie i odświeżenie (N5), brak żądań poza plikami aplikacji (N1). Następnie: weryfikacja F08 (Faza C), `git push` w terminalu właścicielki, test z 2–3 osobami (R1).
 

@@ -662,7 +662,9 @@ document.addEventListener("submit", (zdarzenie) => {
 // Zdjęcie, które się nie wczytało (brak internetu, plik usunięty z Commons), znika i zostaje gradient z ikoną (A4).
 // Nasłuch zamiast onerror w HTML, bo CSP blokuje skrypty wpisane w atrybuty.
 document.addEventListener("error", (zdarzenie) => {
-  if (zdarzenie.target instanceof HTMLImageElement && zdarzenie.target.hasAttribute("data-zdjecie")) {
+  // Tak samo kafelek mapy OSM (F09): bez niego widać siatkę pod pinezkami.
+  if (zdarzenie.target instanceof HTMLImageElement
+    && (zdarzenie.target.hasAttribute("data-zdjecie") || zdarzenie.target.hasAttribute("data-kafelek"))) {
     zdarzenie.target.remove();
   }
 }, true);

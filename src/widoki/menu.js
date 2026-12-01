@@ -44,6 +44,7 @@ export function widokStopki() {
           <li>Wyczyszczenie danych przeglądarki usuwa je na stałe. Inna przeglądarka lub inne urządzenie ich nie widzi.</li>
           <li>Stronę udostępnia GitHub (GitHub Pages), który zapisuje adresy IP odwiedzających ze względów bezpieczeństwa.</li>
           <li>Zdjęcia pochodzą z Wikimedia Commons. Przy ich pobieraniu serwery Wikimedia widzą Twój adres IP i adres tej strony.</li>
+          <li>Mapa w podróży pochodzi z OpenStreetMap. Przy jej wyświetlaniu serwery OpenStreetMap Foundation widzą Twój adres IP i pokazany fragment mapy, ale nie Twój plan ani zapisane miejsca.</li>
         </ul>
       </details>
     </footer>

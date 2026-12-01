@@ -20,20 +20,21 @@ Osoba planująca wyjazd → zapisuje miejsca na ekranie Odkrywaj → tworzy z ni
 | F05 | Plan dni | MVP-1 | zbudowana 26.11.2026: przypisywanie do dni, kolejność ↑/↓, przenoszenie, usuwanie z podróży, okno „Dodaj miejsca”; zweryfikowana | MVP-1: WARNING, 26.11.2026, kryteria 6/6 spełnione; W1 rozstrzygnięte (DEC-21), W2 poprawione ([docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md)) |
 | F06 | Mapa trasy | MVP-2 | zbudowana 26.11.2026: panel mapy obok planu (na telefonie zakładka „Mapa”), wybór „Cała podróż” albo dzień, pinezki z numerami z planu, linie osobno dla każdego dnia, podświetlanie pinezki i punktu listy; zweryfikowana | MVP-2: WARNING, 26.11.2026, kryteria 6/6 spełnione; W1, W2 i W3 poprawione ([docs/weryfikacja/MVP-2.md](docs/weryfikacja/MVP-2.md)) |
 | F07 | Planowanie automatyczne | Później | przeniesiona do „Później” (DEC-10) | — |
+| F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zbudowana 01.12.2026: w panelu mapy ulice z OpenStreetMap pod pinezkami i liniami, podpis OSM, bez internetu siatka (DEC-26) | czeka na weryfikację |
 | F08 | Losowanie miejsc i podpowiedzi z kierunku podróży | MVP-2 | zbudowana 01.12.2026: w oknie „Dodaj miejsca” miejsca z kierunku podróży na górze i „Wylosuj 3 miejsca” (z katalogu, jesienią i zimą najpierw miejsca sezonowe) (DEC-25) | WARNING, 01.12.2026, kryteria 6/6 spełnione; W1 i W2 poprawione ([docs/weryfikacja/F08.md](docs/weryfikacja/F08.md)) |
 
 ## Zmiany względem specyfikacji
-- Brak. Nowy wygląd (DEC-23), układ Odkrywaj (DEC-24) i F08 (DEC-25) są wpisane do specyfikacji v1.7.
+- Brak. Nowy wygląd (DEC-23), układ Odkrywaj (DEC-24) i F08 (DEC-25) i prawdziwa mapa F09 (DEC-26) są wpisane do specyfikacji v1.8.
 
 ## Znane ograniczenia
 - Dane są tylko w jednej przeglądarce na jednym urządzeniu; wyczyszczenie danych przeglądarki je usuwa (R2).
-- Mapa jest schematyczna: bez ulic, odległości i czasów przejazdu (DEC-9).
+- Mapa ma podkład OpenStreetMap, ale jest nieruchoma (bez przesuwania i przybliżania), a trasa to linie proste: bez odległości i czasów przejazdu (DEC-26).
 - Zdjęcia pochodzą z Wikimedia Commons i wymagają internetu; bez niego karty pokazują ikony kategorii.
 - Nie sprawdzono jeszcze, czy testerzy przechodzą główną ścieżkę bez pomocy (R1).
 
 ## Bezpieczeństwo i dane
 - Poziom ochrony danych: P0
-- Bramka prawdziwych danych: tak, 26.11.2026 — [docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md), „Bramka prawdziwych danych”
+- Bramka prawdziwych danych: tak, 26.11.2026 — [docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md), „Bramka prawdziwych danych”; nowa usługa OpenStreetMap (F09, DEC-26): polityka prywatności OSMF do przeczytania przez właścicielkę przed publikacją
 - Weryfikacja MVP-1 (F02, F04, F05, poprawki F01): WARNING, 26.11.2026 — [docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md); MVP-2 (F03, F06): WARNING, 26.11.2026, ostrzeżenia W1–W3 poprawione — [docs/weryfikacja/MVP-2.md](docs/weryfikacja/MVP-2.md)
 - Publikacja: plan i stan w [docs/publikacja.md](docs/publikacja.md)
 

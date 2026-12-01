@@ -128,13 +128,15 @@ test("KA7: „Źródła zdjęć” wymienia każde zdjęcie z katalogu (miejsca 
   assert.ok(tekst(widokOdkrywaj("Lizbona")).includes("<summary>Źródła zdjęć</summary>"), "także na liście kierunku");
 });
 
-test("KA8: stopka z informacją o danych, a „O danych” wymienia GitHub i Wikimedia", () => {
+test("KA8: stopka z informacją o danych, a „O danych” wymienia GitHub, Wikimedia i OpenStreetMap", () => {
   const kod = tekst(widokStopki());
   assert.equal(TEKST_STOPKI, "Twoje dane zostają tylko w tej przeglądarce i znikną po jej wyczyszczeniu.");
   assert.ok(kod.includes(TEKST_STOPKI));
   assert.match(kod, /<summary>O danych<\/summary>/);
   assert.match(kod, /GitHub[^<]*adresy IP/);
   assert.match(kod, /Wikimedia[^<]*adres IP/);
+  // F09-KA7 (DEC-26, zgoda właścicielki 01.12.2026).
+  assert.match(kod, /OpenStreetMap[^<]*adres IP i pokazany fragment mapy[^<]*nie Twój plan/);
 });
 
 test("KA8: stopka jest wstawiana na każdym ekranie (app.js renderuje ją niezależnie od sekcji)", async () => {
