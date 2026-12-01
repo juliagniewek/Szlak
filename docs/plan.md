@@ -102,7 +102,7 @@ Q1: F06 w MVP-2 (DEC-17).
 | 6 | F03 Wyszukiwanie i filtry (MVP-2) | Średni | 0,5 wieczoru | zweryfikowana w MVP-2: WARNING |
 | 7 | F06 Mapa trasy (MVP-2) | Wysoki | 1 wieczór | zweryfikowana w MVP-2: WARNING; W1, W2 i W3 poprawione |
 | 8 | F08 Losowanie miejsc i podpowiedzi z kierunku (MVP-2, DEC-25) | Średni | 0,5 wieczoru | zweryfikowana: WARNING; W1, W2 poprawione |
-| 9 | F09 Prawdziwa mapa, podkład OpenStreetMap (MVP-2, DEC-26) | Wysoki | 1 wieczór | zbudowana 01.12.2026; czeka na weryfikację (Faza C) |
+| 9 | F09 Prawdziwa mapa, podkład OpenStreetMap (MVP-2, DEC-26) | Wysoki | 1 wieczór | zweryfikowana: PASS z uwagami; I1, I3, I6 poprawione |
 | — | F07 Planowanie automatyczne | — | — | Później (DEC-10) |
 
 Jeśli F05 zajmie więcej niż wieczór, F03 i F06 idą do „Później” (R4, decyduje właścicielka).
@@ -271,7 +271,7 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 | F03 | Wyszukiwanie i filtry | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 5/5 |
 | F06 | Mapa trasy | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 6/6; W1 (puste kółko przykrywało numery) poprawione wariantem (a) 26.11.2026; W3 (test zależny od końców linii) i W2 (wybrana zakładka „Plan dni / Mapa” ciemnobrązowa, jak w design.md) poprawione 26.11.2026 |
 | F07 | Planowanie automatyczne | Później | przeniesiona (DEC-10) |
-| F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zbudowana 01.12.2026 (DEC-26); czeka na weryfikację |
+| F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zweryfikowana: PASS z uwagami, runda 1 (docs/weryfikacja/F09.md); kryteria 7/7; I1, I3, I6 poprawione 01.12.2026 (I3 bez sprawdzenia w przeglądarce) |
 | F08 | Losowanie miejsc i podpowiedzi z kierunku | MVP-2 | zweryfikowana: WARNING, runda 1 (docs/weryfikacja/F08.md); kryteria 6/6; W1 (wariant a) i W2 poprawione 01.12.2026 |
 
 ## 10. Później
@@ -281,6 +281,7 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 - Zdjęcia skopiowane do repozytorium zamiast osadzania z Wikimedia (zalecane przez Commons, usuwa R3 i R-T2).
 - Automatyczne testy w prawdziwej przeglądarce (wymagałyby narzędzia spoza DEC-10).
 - Konta i synchronizacja (DEC-1), prawdziwa mapa (DEC-9).
+- Z weryfikacji F09: I2 — gdy nie wczyta się tylko część kafelków, w tym miejscu nie ma siatki (karta pkt 5 mówi o siatce); do wyboru: doprecyzować kartę albo przenieść siatkę pod kafelki jako tło `.mapa` (zmiana testów, zgoda właścicielki). I4 — w teście F09-KA2 sprawdzenie rogu kafelka 13/4378/3046 jest w `if`, który się nie wykonuje (układ wybiera przybliżenie 15); poprawić dobór punktów.
 - Z weryfikacji F08 (decyzja właścicielki potrzebna): I1 — kierunek podany jako kraj („Włochy”) albo „Rzym, Włochy” nie daje grupy ani losowania w E8; I2 — obsługa zdarzenia `close` okna E8 w `src/app.js` może wyczyścić okno otwarte ponownie kilka milisekund po zamknięciu (propozycja: `if (oknoDodawania.open) return;`).
 - Nazwy tokenów kolorów według roli zamiast barwy (np. `--sage` → `--akcent`, `--brown` → `--tekst`); po DEC-23 nazwy opisują starą paletę. Zmiana obejmuje style.css i testy wyglądu (decyzja właścicielki 01.12.2026: później).
 - Gradienty kategorii w `src/dane/katalog.js` (tło karty bez zdjęcia) mają jeszcze ziemiste kolory pierwszej palety; do rozważenia dopasowanie do DEC-23.
@@ -288,7 +289,9 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 - (Zrobione w F03: `normalizuj()` przeniesiona do `src/szukaj.js`, E8 jej używa.) Do rozważenia: E8 szuka bez obcinania końcówek, E2 z obcinaniem (np. „punkt widokowy” w E8 nic nie znajduje); ujednolicenie zmieniłoby zachowanie F05, więc wymaga decyzji właścicielki.
 
 ## 11. Następny krok
-F09 zbudowana 01.12.2026 (DEC-26, specyfikacja v1.8): panel mapy ma podkład z kafelków OpenStreetMap układanych bez biblioteki (`ukladMapy()`, `pikselSwiata()`, `adresKafelka()` w `src/mapa.js`; `rzut()` to teraz Mercator, wcześniejsze testy rzutu przechodzą bez zmian), podpis „© Współtwórcy OpenStreetMap”, tekst pod mapą i nowy punkt w „O danych”. CSP `img-src` z `https://tile.openstreetmap.org`; niewczytany kafelek usuwa app.js (`data-kafelek`), wtedy widać siatkę. Zmienione za zgodą właścicielki: oczekiwana CSP, OPIS_MAPY i KA8 „O danych”. Testy 171/171 (nowy plik tests/mapa-osm.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: 8 kafelków wczytanych, siatka ukryta, podpis OSM; po zablokowaniu kafelków siatka, pinezki i N ↑ zostają. **Przed `git push`:** właścicielka czyta politykę prywatności OSMF (bramka prawdziwych danych, docs/plan.md sekcja 2), bo push publikuje mapę. Następnie: weryfikacja F09 (Faza C), `git push`, test z 2–3 osobami (R1).
+Weryfikacja F09 01.12.2026 (docs/weryfikacja/F09.md): PASS z uwagami, kryteria 7/7, N1–N5 prawdziwe. Poprawione: I1 (podpis OSM nad pinezkami), I3 (`loading="lazy"` dla kafelków; test poszerzony za zgodą właścicielki; nie sprawdzone w przeglądarce, bo panel był ukryty), I6 (komentarz w CSS). I2 i I4 w „Później”. Testy 171/171. Następnie: właścicielka czyta politykę prywatności OSMF, `git push`, test z 2–3 osobami (R1).
+
+Wcześniej: F09 zbudowana 01.12.2026 (DEC-26, specyfikacja v1.8): panel mapy ma podkład z kafelków OpenStreetMap układanych bez biblioteki (`ukladMapy()`, `pikselSwiata()`, `adresKafelka()` w `src/mapa.js`; `rzut()` to teraz Mercator, wcześniejsze testy rzutu przechodzą bez zmian), podpis „© Współtwórcy OpenStreetMap”, tekst pod mapą i nowy punkt w „O danych”. CSP `img-src` z `https://tile.openstreetmap.org`; niewczytany kafelek usuwa app.js (`data-kafelek`), wtedy widać siatkę. Zmienione za zgodą właścicielki: oczekiwana CSP, OPIS_MAPY i KA8 „O danych”. Testy 171/171 (nowy plik tests/mapa-osm.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: 8 kafelków wczytanych, siatka ukryta, podpis OSM; po zablokowaniu kafelków siatka, pinezki i N ↑ zostają. **Przed `git push`:** właścicielka czyta politykę prywatności OSMF (bramka prawdziwych danych, docs/plan.md sekcja 2), bo push publikuje mapę. Następnie: weryfikacja F09 (Faza C), `git push`, test z 2–3 osobami (R1).
 
 Wcześniej: Weryfikacja F08 01.12.2026 (docs/weryfikacja/F08.md): WARNING, kryteria 6/6, N1–N5 prawdziwe. W1 (losowanie przy wpisanym haśle zaznaczało niewidoczne miejsca) poprawione wariantem (a): `losujWOknie()` czyści hasło; W2 („Dodaj (n)” w komunikacie) poprawione: liczba z przycisku, oczekiwany wynik 2 asercji zmieniony za zgodą właścicielki. Testy 163/163. Następnie: `git push` w terminalu właścicielki, test z 2–3 osobami (R1).
 

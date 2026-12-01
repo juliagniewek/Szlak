@@ -772,7 +772,8 @@ body:has(.okno[open]) { overflow: hidden; }
   font: inherit;
 }
 
-/* Schemat bez podkładu: siatka i linie w SVG, pinezki jako przyciski HTML w tych samych proporcjach (600 × 440).
+/* Mapa (F09): kafelki OSM, nad nimi siatka (widoczna, gdy żaden kafelek się nie wczyta) i linie w SVG,
+   pinezki jako przyciski HTML w tych samych proporcjach (600 × 440).
    Dzięki temu numer pinezki ma zawsze 19,2 px (DEC-21), a obszar kliknięcia 44 × 44 px (DEC-14) przy każdej szerokości. */
 .mapa {
   position: relative;
@@ -787,8 +788,10 @@ body:has(.okno[open]) { overflow: hidden; }
 .kafelki { position: absolute; inset: 0; }
 .kafelki img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
 .mapa:has(.kafelki img) .siatka { display: none; }
+/* Podpis nad pinezkami (z-index 2 > 1): zasady OSM wymagają podpisu nieukrytego pod elementami strony (weryfikacja F09, I1) */
 .podpis-osm {
   position: absolute;
+  z-index: 2;
   right: 0;
   bottom: 0;
   margin: 0;

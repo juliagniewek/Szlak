@@ -113,11 +113,14 @@ export const OPIS_MAPY = "Mapa: OpenStreetMap. Trasa łączy punkty liniami pros
 /** Podpis wymagany przez licencję danych OpenStreetMap (ODbL, F09). */
 export const ADRES_PRAW_OSM = "https://www.openstreetmap.org/copyright";
 
-/** Podkład z kafelków OSM (F09): obrazki w procentach panelu; niewczytany kafelek app.js usuwa (data-kafelek), zostaje siatka. */
+/**
+ * Podkład z kafelków OSM (F09): obrazki w procentach panelu; niewczytany kafelek app.js usuwa (data-kafelek), zostaje siatka.
+ * loading="lazy": na telefonie kafelki pobierają się dopiero po otwarciu zakładki „Mapa” (weryfikacja F09, I3).
+ */
 function podklad(kafelki) {
   if (!kafelki.length) return "";
   const k = (v, calosc) => `${((v / calosc) * 100).toFixed(3)}%`;
-  return html`<div class="kafelki" aria-hidden="true">${kafelki.map((t) => html`<img src="${t.adres}" alt="" data-kafelek
+  return html`<div class="kafelki" aria-hidden="true">${kafelki.map((t) => html`<img src="${t.adres}" alt="" loading="lazy" data-kafelek
       style="left: ${k(t.lewo, SZEROKOSC)}; top: ${k(t.gora, WYSOKOSC)}; width: ${k(KAFELEK, SZEROKOSC)}; height: ${k(KAFELEK, WYSOKOSC)}">`)}</div>`;
 }
 

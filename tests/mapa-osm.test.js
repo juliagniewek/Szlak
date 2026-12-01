@@ -28,9 +28,9 @@ function dzien1(...dalej) {
   return podroz(s, ID);
 }
 
-/** Kafelki z HTML: [{ adres, lewo, gora, szer, wys }] w procentach panelu. */
+/** Kafelki z HTML: [{ adres, lewo, gora, szer, wys }] w procentach panelu; loading="lazy" od weryfikacji F09 (I3, zgoda właścicielki). */
 function kafelkiZHtml(html) {
-  return [...html.matchAll(/<img src="([^"]+)" alt="" data-kafelek\s+style="left: ([-\d.]+)%; top: ([-\d.]+)%; width: ([\d.]+)%; height: ([\d.]+)%">/g)]
+  return [...html.matchAll(/<img src="([^"]+)" alt="" loading="lazy" data-kafelek\s+style="left: ([-\d.]+)%; top: ([-\d.]+)%; width: ([\d.]+)%; height: ([\d.]+)%">/g)]
     .map(([, adres, l, g, s, w]) => ({ adres, lewo: +l, gora: +g, szer: +s, wys: +w }));
 }
 
