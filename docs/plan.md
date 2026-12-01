@@ -103,7 +103,7 @@ Q1: F06 w MVP-2 (DEC-17).
 | 7 | F06 Mapa trasy (MVP-2) | Wysoki | 1 wieczór | zweryfikowana w MVP-2: WARNING; W1, W2 i W3 poprawione |
 | 8 | F08 Losowanie miejsc i podpowiedzi z kierunku (MVP-2, DEC-25) | Średni | 0,5 wieczoru | zweryfikowana: WARNING; W1, W2 poprawione |
 | 9 | F09 Prawdziwa mapa, podkład OpenStreetMap (MVP-2, DEC-26) | Wysoki | 1 wieczór | zweryfikowana: PASS z uwagami; I1, I3, I6 poprawione |
-| — | F07 Planowanie automatyczne | — | — | Później (DEC-10) |
+| 10 | F07 Planowanie automatyczne „Zaplanuj za mnie” (MVP-2, DEC-27) | Wysoki | 1 wieczór | zbudowana 01.12.2026; czeka na weryfikację (Faza C) |
 
 Jeśli F05 zajmie więcej niż wieczór, F03 i F06 idą do „Później” (R4, decyduje właścicielka).
 
@@ -270,12 +270,13 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 | F05 | Plan dni | MVP-1 | zweryfikowana w MVP-1: WARNING, runda 1 (docs/weryfikacja/MVP.md); kryteria 6/6; W1 rozstrzygnięte przez DEC-21 (duży tekst 3:1), W2 (owalne puste kółko) poprawione 26.11.2026 |
 | F03 | Wyszukiwanie i filtry | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 5/5 |
 | F06 | Mapa trasy | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 6/6; W1 (puste kółko przykrywało numery) poprawione wariantem (a) 26.11.2026; W3 (test zależny od końców linii) i W2 (wybrana zakładka „Plan dni / Mapa” ciemnobrązowa, jak w design.md) poprawione 26.11.2026 |
-| F07 | Planowanie automatyczne | Później | przeniesiona (DEC-10) |
+| F07 | Planowanie automatyczne („Zaplanuj za mnie”) | MVP-2 | zbudowana 01.12.2026 (DEC-27); czeka na weryfikację |
 | F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zweryfikowana: PASS z uwagami, runda 1 (docs/weryfikacja/F09.md); kryteria 7/7; I1, I3, I6 poprawione 01.12.2026 (I3 bez sprawdzenia w przeglądarce) |
 | F08 | Losowanie miejsc i podpowiedzi z kierunku | MVP-2 | zweryfikowana: WARNING, runda 1 (docs/weryfikacja/F08.md); kryteria 6/6; W1 (wariant a) i W2 poprawione 01.12.2026 |
 
 ## 10. Później
-- F07 Planowanie automatyczne; kolekcje, archiwum, duplikowanie, notatki (DEC-10).
+- Kolekcje, archiwum, duplikowanie, notatki (DEC-10). (F07 wróciło do MVP-2, DEC-27.)
+- F07: pamiętanie miejsc usuniętych z podróży, żeby „Zaplanuj za mnie” ich nie dobierało ponownie (nowe pole w danych, sekcja 6 specyfikacji).
 - Uwagi z weryfikacji F01, nieobjęte kartą F02 (decyzja właścicielki): I1 — po wyborze sekcji z klawiatury fokus wraca na początek strony (można przenosić fokus na nagłówek ekranu; nagłówek E4 ma już `tabindex="-1"`); I4 — odnośnik „Źródła zdjęć” także na ekranie Zapisane.
 - Eksport i import danych do pliku (kopia zapasowa) — odpowiedź na R2.
 - Zdjęcia skopiowane do repozytorium zamiast osadzania z Wikimedia (zalecane przez Commons, usuwa R3 i R-T2).
@@ -289,7 +290,9 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 - (Zrobione w F03: `normalizuj()` przeniesiona do `src/szukaj.js`, E8 jej używa.) Do rozważenia: E8 szuka bez obcinania końcówek, E2 z obcinaniem (np. „punkt widokowy” w E8 nic nie znajduje); ujednolicenie zmieniłoby zachowanie F05, więc wymaga decyzji właścicielki.
 
 ## 11. Następny krok
-Weryfikacja F09 01.12.2026 (docs/weryfikacja/F09.md): PASS z uwagami, kryteria 7/7, N1–N5 prawdziwe. Poprawione: I1 (podpis OSM nad pinezkami), I3 (`loading="lazy"` dla kafelków; test poszerzony za zgodą właścicielki; nie sprawdzone w przeglądarce, bo panel był ukryty), I6 (komentarz w CSS). I2 i I4 w „Później”. Testy 171/171. Następnie: właścicielka czyta politykę prywatności OSMF, `git push`, test z 2–3 osobami (R1).
+F07 zbudowana 01.12.2026 (DEC-27, specyfikacja v1.9): w E7 lista „Atrakcji dziennie” (1–6, domyślnie 3) i „Zaplanuj za mnie”. Logika w nowym `src/planowanie.js`: `kandydaciDoDoboru()` (zapisane → jesień-zima od października do marca → popularne → reszta, kolejność katalogu), `lancuchNajblizszych()` (najbliższy sąsiad, bez współrzędnych na końcu), `zaplanujZaMnie()` (punkty w dniach zostają, nowe na koniec dni), `komunikatPlanowania()`. W `src/app.js` „Cofnij” z kopią podróży w pamięci strony; znika po innej zmianie w podróży (porównanie JSON) i po wyjściu z ekranu. Testy 182/182 (nowy plik tests/planowanie.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: 3 × 3 punkty, „Cofnij” przywraca 3 punkty w „Do zaplanowania”, po ↓ „Cofnij” znika, po odświeżeniu plan zostaje. Następnie: weryfikacja F07 (Faza C), polityka prywatności OSMF, `git push`, test z 2–3 osobami (R1).
+
+Wcześniej: Weryfikacja F09 01.12.2026 (docs/weryfikacja/F09.md): PASS z uwagami, kryteria 7/7, N1–N5 prawdziwe. Poprawione: I1 (podpis OSM nad pinezkami), I3 (`loading="lazy"` dla kafelków; test poszerzony za zgodą właścicielki; nie sprawdzone w przeglądarce, bo panel był ukryty), I6 (komentarz w CSS). I2 i I4 w „Później”. Testy 171/171. Następnie: właścicielka czyta politykę prywatności OSMF, `git push`, test z 2–3 osobami (R1).
 
 Wcześniej: F09 zbudowana 01.12.2026 (DEC-26, specyfikacja v1.8): panel mapy ma podkład z kafelków OpenStreetMap układanych bez biblioteki (`ukladMapy()`, `pikselSwiata()`, `adresKafelka()` w `src/mapa.js`; `rzut()` to teraz Mercator, wcześniejsze testy rzutu przechodzą bez zmian), podpis „© Współtwórcy OpenStreetMap”, tekst pod mapą i nowy punkt w „O danych”. CSP `img-src` z `https://tile.openstreetmap.org`; niewczytany kafelek usuwa app.js (`data-kafelek`), wtedy widać siatkę. Zmienione za zgodą właścicielki: oczekiwana CSP, OPIS_MAPY i KA8 „O danych”. Testy 171/171 (nowy plik tests/mapa-osm.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: 8 kafelków wczytanych, siatka ukryta, podpis OSM; po zablokowaniu kafelków siatka, pinezki i N ↑ zostają. **Przed `git push`:** właścicielka czyta politykę prywatności OSMF (bramka prawdziwych danych, docs/plan.md sekcja 2), bo push publikuje mapę. Następnie: weryfikacja F09 (Faza C), `git push`, test z 2–3 osobami (R1).
 

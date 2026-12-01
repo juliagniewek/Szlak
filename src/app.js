@@ -23,6 +23,7 @@ import {
 import { widokFormularzaPodrozy, wartosciNowej, wartosciEdycji } from "./widoki/formularz-podrozy.js";
 import { komunikatUsunieciaPunktu, komunikatDodaniaMiejsc, NIEDOSTEPNE, EKRAN_PODROZY, panelMapy } from "./widoki/plan.js";
 import { przelaczPodswietlenie } from "./mapa.js";
+import { zaplanujZaMnie, komunikatPlanowania, liczbaAtrakcji } from "./planowanie.js";
 import { widokDodawania, listaDodawania, przyciskiDodawania, losujWOknie, komunikatLosowania } from "./widoki/dodaj-miejsca.js";
 import { widokSzukaj, listaWynikow, tekstLiczbyWynikow } from "./widoki/szukaj.js";
 import { wynikiSzukania, pustyStanSzukania, zmienFiltr, wyczysc } from "./szukaj.js";
@@ -93,7 +94,7 @@ function widokSekcji({ sekcja, parametr }) {
     return widokZapisane(stan, zaznaczone);
   }
   // Podróże: lista E6 albo podróż E7 (#/podroze/<id>).
-  if (parametr !== null) return widokPodrozy(podroz(stan, parametr), dzisiaj(), ekranPodrozy);
+  if (parametr !== null) return widokPodrozy(podroz(stan, parametr), dzisiaj(), ekranDoWidoku(podroz(stan, parametr)));
   return widokPodroze(stan, dzisiaj());
 }
 
@@ -393,6 +394,60 @@ function zmienPlan({ stan: nowy, zmieniono }, fokus, komunikat = null) {
   else if (udalo && komunikat) pokazKomunikat(komunikat);
 }
 
+// ---------- Planowanie automatyczne (F07, DEC-27) ----------
+
+/** Stan ekranu E7 dla widoku: komunikat planowania z „Cofnij”, dopóki podróż jest taka, jak po planowaniu. */
+function ekranDoWidoku(p) {
+  const pl = ekranPodrozy.planowanie;
+  if (!pl || !p || pl.idPodrozy !== p.id) return { ...ekranPodrozy, planowanie: null };
+  const bezZmian = pl.po === JSON.stringify(p);
+  if (pl.kopia && !bezZmian) return { ...ekranPodrozy, planowanie: null }; // inna zmiana w podróży: bez komunikatu i „Cofnij”
+  return { ...ekranPodrozy, planowanie: { komunikat: pl.komunikat, moznaCofnac: Boolean(pl.kopia) && bezZmian } };
+}
+
+function zaplanujZaMnieKlik(cel) {
+  const p = podroz(stan, cel.dataset.id);
+  if (!p) return;
+  const n = ekranPodrozy.atrakcji;
+  const wynik = zaplanujZaMnie(stan, p.id, n);
+  if (wynik.zmieniono && !zatwierdz(pamiec, trwaly, wynik.stan)) {
+    // Błąd zapisu: podróż bez zmian, bez „Cofnij” (F07, przypadki brzegowe).
+    ekranPodrozy = { ...ekranPodrozy, planowanie: null };
+    render();
+    pokazKomunikat(KOMUNIKATY.bladZapisu);
+    return;
+  }
+  if (wynik.zmieniono) stan = wynik.stan;
+  const po = podroz(stan, p.id);
+  ekranPodrozy = {
+    ...ekranPodrozy,
+    planowanie: {
+      idPodrozy: p.id,
+      komunikat: komunikatPlanowania(p, wynik, n),
+      kopia: wynik.zmieniono ? p : null,
+      po: JSON.stringify(po)
+    }
+  };
+  render();
+  document.querySelector(`#widok [data-akcja="${wynik.zmieniono ? "cofnij-planowanie" : "zaplanuj-za-mnie"}"]`)?.focus();
+}
+
+function cofnijPlanowanie(cel) {
+  const pl = ekranPodrozy.planowanie;
+  const p = podroz(stan, cel.dataset.id);
+  if (!pl?.kopia || !p || pl.idPodrozy !== p.id || pl.po !== JSON.stringify(p)) return;
+  const nowy = { ...stan, podroze: stan.podroze.map((x) => (x.id === p.id ? pl.kopia : x)) };
+  if (!zatwierdz(pamiec, trwaly, nowy)) {
+    pokazKomunikat(KOMUNIKATY.bladZapisu);
+    return;
+  }
+  stan = nowy;
+  ekranPodrozy = { ...ekranPodrozy, planowanie: null };
+  render();
+  document.querySelector('#widok [data-akcja="zaplanuj-za-mnie"]')?.focus();
+  pokazKomunikat("Cofnięto planowanie. Podróż jest taka jak przed kliknięciem „Zaplanuj za mnie”.");
+}
+
 /** Id podróży, której plan jest na ekranie (E7). */
 const podrozPlanu = (el) => el.closest("[data-podroz]")?.dataset.podroz;
 
@@ -593,6 +648,8 @@ document.addEventListener("click", (zdarzenie) => {
   const akcja = cel.dataset.akcja;
   if (akcja === "otworz-miejsce") otworzMiejsce(cel.dataset.id, cel);
   else if (akcja === "zamknij-okno") okno.close();
+  else if (akcja === "zaplanuj-za-mnie") zaplanujZaMnieKlik(cel);
+  else if (akcja === "cofnij-planowanie") cofnijPlanowanie(cel);
   else if (akcja === "przewin-kierunki") {
     // Strzałki panelu kierunków (DEC-24): przewinięcie o szerokość jednej karty z odstępem.
     const rzad = document.getElementById("kierunki");
@@ -640,6 +697,7 @@ document.addEventListener("change", (zdarzenie) => {
   else if (cel.dataset.zmiana === "wybierz-miejsce") wybierzDoDodania(cel);
   else if (cel.dataset.zmiana === "filtr") zmienFiltrSzukania(cel);
   else if (cel.dataset.zmiana === "pokaz-mapa") pokazNaMapie(cel);
+  else if (cel.dataset.zmiana === "atrakcji") ekranPodrozy = { ...ekranPodrozy, atrakcji: liczbaAtrakcji(cel.value) };
 });
 
 // Wpisywanie w wyszukiwarkę okna E8 (F05) i w pole hasła na E2 (F03).

@@ -758,6 +758,13 @@ body:has(.okno[open]) { overflow: hidden; }
   }
 }
 
+/* F07: „Zaplanuj za mnie” nad planem */
+.planowanie { margin: 4px 0 16px; }
+.planowanie .rzad-przyciskow { align-items: center; }
+.planowanie > .maly { margin: 6px 0 0; }
+.komunikat-planowania { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; padding: 12px 16px; border-left: 4px solid var(--sage); border-radius: 12px; background: var(--paper); }
+.komunikat-planowania p { flex: 1 1 260px; margin: 0; }
+
 .naglowek-mapy { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
 .naglowek-mapy h2 { font-size: 1.2rem; margin: 0; }
 .pokaz { display: flex; align-items: center; gap: 8px; }

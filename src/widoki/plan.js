@@ -6,6 +6,7 @@ import { html } from "../html.js";
 import { KATEGORIE } from "../dane/katalog.js";
 import { planDnia } from "../stan.js";
 import { KAFELEK, SZEROKOSC, WYSOKOSC, pokazMapy, wpisyMapy, danePanelu } from "../mapa.js";
+import { ATRAKCJI_OPCJE, ATRAKCJI_DOMYSLNIE } from "../planowanie.js";
 import {
   liczbaDni, statusPodrozy, ETYKIETY_STATUSU, zakresDat, nazwaDnia, tekstDni, tekstMiejsc
 } from "../daty.js";
@@ -106,7 +107,33 @@ function naglowek(p, dzis) {
 // ---------- Panel mapy (F06) ----------
 
 /** Stan ekranu E7, który trzyma app.js; nie jest zapisywany (F06: wybór dnia nie jest zapamiętywany). */
-export const EKRAN_PODROZY = Object.freeze({ pokaz: "wszystko", aktywny: null, panel: "plan" });
+export const EKRAN_PODROZY = Object.freeze({ pokaz: "wszystko", aktywny: null, panel: "plan", atrakcji: ATRAKCJI_DOMYSLNIE, planowanie: null });
+
+/**
+ * „Zaplanuj za mnie” (F07): lista „Atrakcji dziennie”, przycisk, opis i — po kliknięciu — komunikat z „Cofnij”.
+ * `planowanie`: { komunikat, moznaCofnac } od app.js albo null.
+ */
+function widokPlanowania(p, atrakcji, planowanie) {
+  return html`
+    <div class="planowanie" data-podroz="${p.id}">
+      <div class="rzad-przyciskow">
+        <label class="pokaz" for="pole-atrakcji">Atrakcji dziennie
+          <select id="pole-atrakcji" data-zmiana="atrakcji">
+            ${ATRAKCJI_OPCJE.map((n) => html`<option value="${n}"${n === atrakcji ? html` selected` : ""}>${n}</option>`)}
+          </select>
+        </label>
+        <button type="button" class="btn" data-akcja="zaplanuj-za-mnie" data-id="${p.id}">Zaplanuj za mnie</button>
+      </div>
+      <p class="maly muted">${OPIS_PLANOWANIA}</p>
+      ${planowanie ? html`
+        <div class="komunikat-planowania" role="status">
+          <p>${planowanie.komunikat}</p>
+          ${planowanie.moznaCofnac ? html`<button type="button" class="btn" data-akcja="cofnij-planowanie" data-id="${p.id}">Cofnij</button>` : ""}
+        </div>` : ""}
+    </div>`;
+}
+
+export const OPIS_PLANOWANIA = "Rozkłada miejsca z „Do zaplanowania” na dni i dobiera brakujące z katalogu. Potem wszystko możesz zmienić.";
 
 export const OPIS_MAPY = "Mapa: OpenStreetMap. Trasa łączy punkty liniami prostymi w kolejności z planu, "
   + "osobno dla każdego dnia. Odległości i czasy przejazdu nie są wyznaczane.";
@@ -238,6 +265,7 @@ export function widokPodrozy(p, dzis, ekran = EKRAN_PODROZY) {
   const panel = ekran.panel === "mapa" ? "mapa" : "plan";
   return html`
     ${naglowek(p, dzis)}
+    ${widokPlanowania(p, ekran.atrakcji ?? ATRAKCJI_DOMYSLNIE, ekran.planowanie)}
     <div class="przelacznik-panelu" role="group" aria-label="Widok podróży">
       <button type="button" data-akcja="pokaz-panel" data-panel="plan" aria-pressed="${panel === "plan" ? "true" : "false"}">Plan dni</button>
       <button type="button" data-akcja="pokaz-panel" data-panel="mapa" aria-pressed="${panel === "mapa" ? "true" : "false"}">Mapa</button>
