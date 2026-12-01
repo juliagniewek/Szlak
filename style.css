@@ -653,6 +653,15 @@ body:has(.okno[open]) { overflow: hidden; }
 .dodawanie h2 { padding-right: 44px; }
 #okno-dodawania .okno-tresc { padding-top: 20px; }
 .dodawanie .pole { margin-top: 12px; }
+/* F08: losowanie i grupy listy (Z kierunku / Inne miejsca) */
+.losowanie { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; }
+.losowanie p { margin: 0; }
+.grupa-dodawania { margin: 16px 0 0; font-size: 0.95rem; }
+.grupa-dodawania + .lista-wyboru { margin-top: 6px; }
+/* Z grupami całe #lista-dodawania przewija się jako jedna lista, bez dwóch pól przewijania w oknie */
+#lista-dodawania:has(.grupa-dodawania) { max-height: 45vh; overflow: auto; margin-top: 12px; border-top: 1px solid var(--sand); border-bottom: 1px solid var(--sand); }
+#lista-dodawania:has(.grupa-dodawania) .lista-wyboru { max-height: none; overflow: visible; border-bottom: 0; }
+#lista-dodawania:has(.grupa-dodawania) .grupa-dodawania { margin-top: 12px; }
 .lista-wyboru { list-style: none; margin: 12px 0 0; padding: 0; max-height: 45vh; overflow: auto; border-top: 1px solid var(--sand); border-bottom: 1px solid var(--sand); }
 .wybor { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border-radius: 8px; cursor: pointer; }
 .wybor:hover { background: var(--cream); }

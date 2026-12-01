@@ -97,6 +97,7 @@ Q1: F06 w MVP-2 (DEC-17).
 | 5 | F05 Plan dni | Wysoki | 1 wieczór | zweryfikowana w MVP-1: WARNING; W1: DEC-21, W2 poprawione |
 | 6 | F03 Wyszukiwanie i filtry (MVP-2) | Średni | 0,5 wieczoru | zweryfikowana w MVP-2: WARNING |
 | 7 | F06 Mapa trasy (MVP-2) | Wysoki | 1 wieczór | zweryfikowana w MVP-2: WARNING; W1, W2 i W3 poprawione |
+| 8 | F08 Losowanie miejsc i podpowiedzi z kierunku (MVP-2, DEC-25) | Średni | 0,5 wieczoru | zbudowana 01.12.2026; czeka na weryfikację (Faza C) |
 | — | F07 Planowanie automatyczne | — | — | Później (DEC-10) |
 
 Jeśli F05 zajmie więcej niż wieczór, F03 i F06 idą do „Później” (R4, decyduje właścicielka).
@@ -265,6 +266,7 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 | F03 | Wyszukiwanie i filtry | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 5/5 |
 | F06 | Mapa trasy | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 6/6; W1 (puste kółko przykrywało numery) poprawione wariantem (a) 26.11.2026; W3 (test zależny od końców linii) i W2 (wybrana zakładka „Plan dni / Mapa” ciemnobrązowa, jak w design.md) poprawione 26.11.2026 |
 | F07 | Planowanie automatyczne | Później | przeniesiona (DEC-10) |
+| F08 | Losowanie miejsc i podpowiedzi z kierunku | MVP-2 | zbudowana 01.12.2026 (DEC-25); czeka na weryfikację |
 
 ## 10. Później
 - F07 Planowanie automatyczne; kolekcje, archiwum, duplikowanie, notatki (DEC-10).
@@ -279,7 +281,9 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 - (Zrobione w F03: `normalizuj()` przeniesiona do `src/szukaj.js`, E8 jej używa.) Do rozważenia: E8 szuka bez obcinania końcówek, E2 z obcinaniem (np. „punkt widokowy” w E8 nic nie znajduje); ujednolicenie zmieniłoby zachowanie F05, więc wymaga decyzji właścicielki.
 
 ## 11. Następny krok
-Nowy układ Odkrywaj 01.12.2026 (DEC-24, specyfikacja v1.6): na komputerze menu poziome u góry z przyciskiem „+ Nowa podróż” (`widokMenu()` w `src/widoki/menu.js`), na E1 duże zdjęcie pierwszego kierunku z H1 i odnośnikami do E2 i E6, wstęp z liczbami z katalogu (`liczbyKatalogu()`) i 3 kafelki, kierunki w rzędzie przewijanym w bok ze strzałkami (akcja `przewin-kierunki` w `src/app.js`); nowe ikony `kalendarz` i `mapa`. Mapa w E7 przykleja się pod menu (`--menu-wysokosc`). Testy 154/154. Następnie: `git push` w terminalu właścicielki (publikuje DEC-23 i DEC-24), potem test z 2–3 osobami (R1).
+F08 zbudowana 01.12.2026 (DEC-25, specyfikacja v1.7): w E8 grupa „Z kierunku: …” na górze i „Inne miejsca” niżej, gdy kierunek podróży jest w katalogu (`kierunekZKatalogu()`, bez wielkości liter i polskich znaków); przycisk „Wylosuj 3 miejsca” zaznacza losowe miejsca z kierunku spoza podróży (`wylosujMiejsca()`, tasowanie z wstrzykiwaną funkcją losującą), od października do marca najpierw oznaczone „jesien-zima” (`czyJesienZima()`); dodanie dopiero przez „Dodaj (n)”. Logika w `src/widoki/dodaj-miejsca.js`, akcja `losuj-miejsca` w `src/app.js`. Testy 162/162 (nowy plik tests/losowanie.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: losowanie, jedna przewijana lista z grupami, dodanie i odświeżenie (N5), brak żądań poza plikami aplikacji (N1). Następnie: weryfikacja F08 (Faza C), `git push` w terminalu właścicielki, test z 2–3 osobami (R1).
+
+Wcześniej: Nowy układ Odkrywaj 01.12.2026 (DEC-24, specyfikacja v1.6): na komputerze menu poziome u góry z przyciskiem „+ Nowa podróż” (`widokMenu()` w `src/widoki/menu.js`), na E1 duże zdjęcie pierwszego kierunku z H1 i odnośnikami do E2 i E6, wstęp z liczbami z katalogu (`liczbyKatalogu()`) i 3 kafelki, kierunki w rzędzie przewijanym w bok ze strzałkami (akcja `przewin-kierunki` w `src/app.js`); nowe ikony `kalendarz` i `mapa`. Mapa w E7 przykleja się pod menu (`--menu-wysokosc`). Testy 154/154. Następnie: `git push` w terminalu właścicielki (publikuje DEC-23 i DEC-24), potem test z 2–3 osobami (R1).
 
 Wcześniej: Nowy wygląd 01.12.2026 (DEC-23, specyfikacja v1.5): paleta „Las” (zieleń, jasne szarozielone tło, białe karty), nagłówki bezszeryfowe 800, karta miejsca ze zdjęciem 4:5 i białą plakietką z nazwą, zakładki kategorii z kreską na E1, jasnozielone menu z ikonami w kolorowych kółkach i z podpisami. Zmiany w `style.css`, `design.md` i klasa `zakladki` w `chipyKategorii()` (`src/widoki/odkrywaj.js`). Test koloru Szukaj (F03, pkt 1) porównuje teraz kolor z design.md (zgoda właścicielki). Testy 150/150. Następnie: `git push` w terminalu właścicielki (publikuje nowy wygląd), potem test z 2–3 osobami (R1, docs/publikacja.md, krok 4).
 

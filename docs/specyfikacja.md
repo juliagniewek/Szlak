@@ -1,5 +1,5 @@
 # Specyfikacja MVP: szlak.
-Wersja 1.6 · 01.12.2026 · Źródła: brief.md, prototyp.html, design.md, specyfikacja-v1.md (wstępna specyfikacja z kartą decyzji), docs/wnioski-z-testow.md, odpowiedzi właścicielki projektu w rozmowie (22.11.2026), odpowiedzi na pytania z Fazy A (24.11.2026, DEC-13–DEC-17), decyzje po weryfikacji F00 i F01 (25.11.2026, DEC-18–DEC-20), decyzja po weryfikacji MVP-1 (26.11.2026, DEC-21), decyzja przed publikacją (26.11.2026, DEC-22), nowy wygląd i układ Odkrywaj (01.12.2026, DEC-23, DEC-24)
+Wersja 1.7 · 01.12.2026 · Źródła: brief.md, prototyp.html, design.md, specyfikacja-v1.md (wstępna specyfikacja z kartą decyzji), docs/wnioski-z-testow.md, odpowiedzi właścicielki projektu w rozmowie (22.11.2026), odpowiedzi na pytania z Fazy A (24.11.2026, DEC-13–DEC-17), decyzje po weryfikacji F00 i F01 (25.11.2026, DEC-18–DEC-20), decyzja po weryfikacji MVP-1 (26.11.2026, DEC-21), decyzja przed publikacją (26.11.2026, DEC-22), nowy wygląd i układ Odkrywaj (01.12.2026, DEC-23, DEC-24), losowanie miejsc F08 (01.12.2026, DEC-25)
 
 ## 1. Cel i użytkownicy
 szlak. to prosta aplikacja webowa dla osób, które same planują city break, wakacje albo krótki wyjazd, często w kilka osób. Dziś zapisują inspiracje w kilku aplikacjach, zakładkach i notatkach, a potem ręcznie przepisują je do planu i nie widzą, gdzie leżą zapisane miejsca. W aplikacji odkrywają i zapisują miejsca, zamieniają je w podróż, rozkładają na dni i oglądają trasę dnia na mapie. Wszystko w jednym miejscu, w przeglądarce na komputerze, bez zakładania konta.
@@ -17,7 +17,7 @@ Testy: 4 osoby z grupy docelowej (same planują wyjazdy), peer test klikalnego p
 **Czas na pierwszą wersję:** mniej niż tydzień, wieczorami. Wersja ma być bardzo prosta, bez trudnych połączeń (DEC-10).
 **W MVP:**
 - MVP-1: F00 Fundament, F01 Układ aplikacji i Odkrywaj, F02 Zapisywanie miejsc, F04 Podróże, F05 Plan dni.
-- MVP-2 (jeśli zostanie czas): F03 Wyszukiwanie i filtry, F06 Mapa trasy.
+- MVP-2 (jeśli zostanie czas): F03 Wyszukiwanie i filtry, F06 Mapa trasy, F08 Losowanie miejsc i podpowiedzi z kierunku podróży (DEC-25).
 
 **Później:**
 - F07 Planowanie automatyczne („Rozłóż” i „Zaplanuj automatycznie” z cofaniem): było w prototypie, ale ma dużo przypadków brzegowych i nie mieści się w czasie (DEC-10).
@@ -43,7 +43,7 @@ Kont nie ma (DEC-1). Dane należą do przeglądarki, w której je zapisano; inna
 | E5 | Formularz podróży (okno) | użytkownik | zmieniony: bez „Utwórz i zaplanuj automatycznie” (DEC-10) | F04 |
 | E6 | Podróże | użytkownik | zmieniony: jedna lista bez zakładek i archiwum (DEC-10) | F04 |
 | E7 | Podróż: plan dni i mapa | użytkownik | zmieniony: bez planowania automatycznego i notatek (DEC-10) | F05, F06 |
-| E8 | Dodaj miejsca (okno) | użytkownik | bez zmian | F05 |
+| E8 | Dodaj miejsca (okno) | użytkownik | zmieniony (F08: grupa z kierunku, losowanie) | F05, F08 |
 
 Menu: Odkrywaj, Szukaj (od F03), Zapisane, Podróże. Na komputerze menu poziome u góry (DEC-24), na telefonie dolne (design.md).
 
@@ -194,6 +194,7 @@ Usuwanie:
 | F05 | Plan dni | MVP-1 | wysoka → Wysoki | F04 | docs/funkcje/F05-plan-dni.md |
 | F06 | Mapa trasy | MVP-2 | wysoka → Wysoki | F05 | docs/funkcje/F06-mapa-trasy.md |
 | F07 | Planowanie automatyczne | Później (DEC-10) | — | F05 | brak karty |
+| F08 | Losowanie miejsc i podpowiedzi z kierunku podróży | MVP-2 (DEC-25) | średnia → Średni | F05 | docs/funkcje/F08-losowanie-miejsc.md |
 
 ## 11. Decyzje i założenia
 - DEC-1 · 22.11.2026: Bez kont i logowania — właścicielka: „nie chcę na razie konta i logowania” — odrzucone: baza i logowanie w usłudze (np. Supabase) — źródło: właścicielka.
@@ -220,6 +221,7 @@ Usuwanie:
 - DEC-22 · 26.11.2026: Uzupełnienie DEC-13: nazwa licencji w podpisie zdjęcia (E3) i w „Źródłach zdjęć” jest odnośnikiem do tekstu tej licencji na creativecommons.org (np. „CC BY-SA 4.0” → `https://creativecommons.org/licenses/by-sa/4.0/`); odnośnik do strony pliku na Commons zostaje. Każda licencja z katalogu ma przypisany adres — powód: licencje CC 2.0 i 3.0 (są w katalogu) wymagają podania adresu licencji, a strona pliku na Commons to tylko pośredni odnośnik; to nie jest porada prawna — źródło: właścicielka (I3 z weryfikacji F01, przed publikacją).
 - DEC-23 · 01.12.2026: Nowy wygląd w stylu nowoczesnych aplikacji turystycznych (wzór pokazany przez właścicielkę): paleta „Las” — tło jasna szarozieleń `#EEF2EA` (karty i okna białe), tekst i przycisk główny `#14261A`, akcent zieleń `#3A8A4A`, mały tekst w kolorze akcentu `--sage-dark` `#2A5E37`, sekcje: Odkrywaj `#3A8A4A`, Szukaj `#1F6F8B`, Zapisane `#C8414B`, Podróże `#A86A12`; kolory dni `#2F6B3F`, `#1F6F8B`, `#C8414B`, `#A86A12`, `#6B4FA0`, `#14261A`, `#A2557A`; menu jasnozielone (`#DCE8D6`, aktywna pozycja biała), ikony sekcji białe w pełnych kółkach w kolorze sekcji, z podpisami (zasada 3 i DEC-19 bez zmian); nagłówki bezszeryfowe, grubość 800; karta miejsca ze zdjęciem 4:5 i białą plakietką z nazwą na zdjęciu; kategorie na Odkrywaj jako zakładki z kreską zamiast chipów; zaokrąglenie 20 px. Pełny opis w design.md. Zastępuje wartości kolorów podane w DEC-18 i DEC-21; same zasady DEC-18 (mały tekst co najmniej 4,5:1) i DEC-21 (duży numer co najmniej 3:1) zostają: `--sage-dark` ma 6,72:1 na tle, biały na kolorach dni od 4,43:1. Nazwy tokenów w kodzie zostają (np. `--sage`, `--brown`, `--serif`) — powód: właścicielka chce bardziej intensywnego i nowoczesnego wyglądu niż spokojna paleta z prototypu; po próbach palety „Zachód słońca” (brzoskwiniowe tło, ciemne, potem lawendowe menu) wybrała styl i zieleń ze wzoru; zachowanie nazw ogranicza zmianę do wartości — źródło: właścicielka (01.12.2026).
 - DEC-24 · 01.12.2026: Nowy układ według drugiego wzoru właścicielki. (1) Na komputerze menu jest poziomym paskiem u góry (logo, 4 sekcje z ikonami i podpisami, przycisk „Nowa podróż” z obrysem, który otwiera formularz nowej podróży); na telefonie menu dolne bez zmian. (2) E1 zaczyna się dużym zaokrąglonym zdjęciem pierwszego kierunku z katalogu z nagłówkiem „Dokąd tym razem?” i dwoma przyciskami-odnośnikami: „Szukaj miejsc” (E2) i „Moje podróże” (E6). (3) Pod zdjęciem wstęp, liczby z katalogu (miejsca, kierunki, kategorie) i 3 kafelki z ikonami: zapisywanie, plan dni, trasa na mapie. (4) Wyróżnione kierunki są wysokimi kartami w panelu, w jednym rzędzie przewijanym w bok, ze strzałkami ‹ › (przyciski z obszarem 44 px i opisem dla czytnika ekranu). Bez pola szukania w menu (decyzja właścicielki). Sekcje miejsc, kategorie i „Źródła zdjęć” zostają; zasady 3 i 4 design.md oraz DEC-14 i DEC-19 bez zmian — powód: właścicielka chce układu jak w nowoczesnych stronach podróżniczych — źródło: właścicielka (01.12.2026).
+- DEC-25 · 01.12.2026: Nowa funkcja F08 w MVP-2: w oknie „Dodaj miejsca” (E8) miejsca z kierunku podróży są osobną grupą na górze, a przycisk „Wylosuj 3 miejsca” zaznacza losowe miejsca z tego kierunku (do podróży trafiają dopiero po „Dodaj (n)”). Losowanie tylko z katalogu aplikacji, w przeglądarce, bez internetu i modeli językowych (DEC-10, N1). „Czas” to pora roku z daty początku podróży: od października do marca najpierw miejsca oznaczone „na jesień i zimę”. Losowanie nie rozkłada miejsc na dni (to F07, Później). Kierunek spoza katalogu: lista jak dotąd, bez losowania — powód: właścicielka chce, żeby przy wybieraniu miejsc do podróży np. do Rzymu podsuwały się miejsca z Rzymu i żeby dało się je wylosować — źródło: właścicielka (01.12.2026).
 - A1: Podróż ma od 1 do 30 dni; szkic bez dat ma domyślnie 3 dni — zaakceptowane: 22.11.2026
 - A2: Nazwa i kierunek do 60 znaków, opis do 300 znaków — zaakceptowane: 22.11.2026
 - A3: Usunięcie zapisu miejsca nie usuwa go z podróży, a usunięcie z podróży nie usuwa zapisu — zaakceptowane: 22.11.2026

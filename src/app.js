@@ -23,7 +23,7 @@ import {
 import { widokFormularzaPodrozy, wartosciNowej, wartosciEdycji } from "./widoki/formularz-podrozy.js";
 import { komunikatUsunieciaPunktu, komunikatDodaniaMiejsc, NIEDOSTEPNE, EKRAN_PODROZY, panelMapy } from "./widoki/plan.js";
 import { przelaczPodswietlenie } from "./mapa.js";
-import { widokDodawania, listaDodawania, przyciskiDodawania } from "./widoki/dodaj-miejsca.js";
+import { widokDodawania, listaDodawania, przyciskiDodawania, wylosujMiejsca, komunikatLosowania } from "./widoki/dodaj-miejsca.js";
 import { widokSzukaj, listaWynikow, tekstLiczbyWynikow } from "./widoki/szukaj.js";
 import { wynikiSzukania, pustyStanSzukania, zmienFiltr, wyczysc } from "./szukaj.js";
 
@@ -512,6 +512,18 @@ function wybierzDoDodania(cel) {
     przyciskiDodawania(dodawanie.idPodrozy, dodawanie.wybrane.size).toString();
 }
 
+/** „Wylosuj 3 miejsca” (F08): zaznacza wylosowane miejsca; do podróży trafią dopiero po „Dodaj (n)”. */
+function losujDoDodania() {
+  const p = dodawanie && podroz(stan, dodawanie.idPodrozy);
+  if (!p) return;
+  const wylosowane = wylosujMiejsca(p, dodawanie.wybrane);
+  for (const id of wylosowane) dodawanie.wybrane.add(id);
+  oknoDodawania.querySelector("#lista-dodawania").innerHTML = listaDodawania(stan, p, dodawanie.fraza, dodawanie.wybrane).toString();
+  oknoDodawania.querySelector("#akcje-dodawania").innerHTML =
+    przyciskiDodawania(dodawanie.idPodrozy, dodawanie.wybrane.size).toString();
+  pokazKomunikat(komunikatLosowania(p, wylosowane.length));
+}
+
 function potwierdzDodawanie() {
   if (!dodawanie) return; // np. drugie kliknięcie po zamknięciu okna
   const { stan: nowy, dodano } = dodajPunkty(stan, dodawanie.idPodrozy, [...dodawanie.wybrane]);
@@ -604,6 +616,7 @@ document.addEventListener("click", (zdarzenie) => {
   else if (akcja === "dodaj-miejsca") otworzDodawanie(cel);
   else if (akcja === "zamknij-dodawanie") oknoDodawania.close();
   else if (akcja === "potwierdz-dodawanie") potwierdzDodawanie();
+  else if (akcja === "losuj-miejsca") losujDoDodania();
   else if (akcja === "podswietl") podswietl(cel);
   else if (akcja === "pokaz-panel") pokazPanel(cel);
   else if (akcja === "podpowiedz") ustawSzukanie({ ...wyczysc(szukanie), fraza: cel.dataset.fraza ?? "" });
