@@ -103,7 +103,7 @@ Q1: F06 w MVP-2 (DEC-17).
 | 7 | F06 Mapa trasy (MVP-2) | Wysoki | 1 wieczór | zweryfikowana w MVP-2: WARNING; W1, W2 i W3 poprawione |
 | 8 | F08 Losowanie miejsc i podpowiedzi z kierunku (MVP-2, DEC-25, DEC-28) | Średni | 0,5 wieczoru | zweryfikowana: WARNING; W1, W2 poprawione; rozszerzona 07.12.2026 (DEC-28), dopisek czeka na weryfikację |
 | 9 | F09 Prawdziwa mapa, podkład OpenStreetMap (MVP-2, DEC-26) | Wysoki | 1 wieczór | zweryfikowana: PASS z uwagami; I1, I3, I6 poprawione |
-| 10 | F07 Planowanie automatyczne „Zaplanuj za mnie” (MVP-2, DEC-27) | Wysoki | 1 wieczór | zbudowana 01.12.2026; czeka na weryfikację (Faza C) |
+| 10 | F07 Planowanie automatyczne „Zaplanuj za mnie” (MVP-2, DEC-27) | Wysoki | 1 wieczór | zbudowana 01.12.2026; zweryfikowana: WARNING (docs/weryfikacja/F07.md), W1 do poprawy |
 
 Jeśli F05 zajmie więcej niż wieczór, F03 i F06 idą do „Później” (R4, decyduje właścicielka).
 
@@ -270,7 +270,7 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 | F05 | Plan dni | MVP-1 | zweryfikowana w MVP-1: WARNING, runda 1 (docs/weryfikacja/MVP.md); kryteria 6/6; W1 rozstrzygnięte przez DEC-21 (duży tekst 3:1), W2 (owalne puste kółko) poprawione 26.11.2026 |
 | F03 | Wyszukiwanie i filtry | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 5/5 |
 | F06 | Mapa trasy | MVP-2 | zweryfikowana w MVP-2: WARNING, runda 1 (docs/weryfikacja/MVP-2.md); kryteria 6/6; W1 (puste kółko przykrywało numery) poprawione wariantem (a) 26.11.2026; W3 (test zależny od końców linii) i W2 (wybrana zakładka „Plan dni / Mapa” ciemnobrązowa, jak w design.md) poprawione 26.11.2026 |
-| F07 | Planowanie automatyczne („Zaplanuj za mnie”) | MVP-2 | zbudowana 01.12.2026 (DEC-27); czeka na weryfikację |
+| F07 | Planowanie automatyczne („Zaplanuj za mnie”) | MVP-2 | zbudowana 01.12.2026 (DEC-27); zweryfikowana: WARNING, runda 1 (docs/weryfikacja/F07.md); kryteria 7/7; W1 do poprawy |
 | F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zweryfikowana: PASS z uwagami, runda 1 (docs/weryfikacja/F09.md); kryteria 7/7; I1, I3, I6 poprawione 01.12.2026 (I3 bez sprawdzenia w przeglądarce) |
 | F08 | Losowanie miejsc i podpowiedzi z kierunku | MVP-2 | zweryfikowana: WARNING, runda 1 (docs/weryfikacja/F08.md); kryteria 6/6; W1 (wariant a) i W2 poprawione 01.12.2026; rozszerzona 07.12.2026 o kraj i okolice (DEC-28, KA7–KA9), czeka na weryfikację dopisku |
 

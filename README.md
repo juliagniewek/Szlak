@@ -19,7 +19,7 @@ Osoba planująca wyjazd → zapisuje miejsca na ekranie Odkrywaj → tworzy z ni
 | F04 | Podróże | MVP-1 | zbudowana 25.11.2026; ekran podróży (E7) z planem dni od F05; zweryfikowana | MVP-1: WARNING, 26.11.2026, kryteria 8/8 spełnione ([docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md)) |
 | F05 | Plan dni | MVP-1 | zbudowana 26.11.2026: przypisywanie do dni, kolejność ↑/↓, przenoszenie, usuwanie z podróży, okno „Dodaj miejsca”; zweryfikowana | MVP-1: WARNING, 26.11.2026, kryteria 6/6 spełnione; W1 rozstrzygnięte (DEC-21), W2 poprawione ([docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md)) |
 | F06 | Mapa trasy | MVP-2 | zbudowana 26.11.2026: panel mapy obok planu (na telefonie zakładka „Mapa”), wybór „Cała podróż” albo dzień, pinezki z numerami z planu, linie osobno dla każdego dnia, podświetlanie pinezki i punktu listy; zweryfikowana | MVP-2: WARNING, 26.11.2026, kryteria 6/6 spełnione; W1, W2 i W3 poprawione ([docs/weryfikacja/MVP-2.md](docs/weryfikacja/MVP-2.md)) |
-| F07 | Planowanie automatyczne („Zaplanuj za mnie”) | MVP-2 | zbudowana 01.12.2026: w podróży „Atrakcji dziennie” i „Zaplanuj za mnie” — rozkład na dni (bliskie miejsca razem), dobór brakujących z katalogu, „Cofnij” (DEC-27) | czeka na weryfikację |
+| F07 | Planowanie automatyczne („Zaplanuj za mnie”) | MVP-2 | zbudowana 01.12.2026: w podróży „Atrakcji dziennie” i „Zaplanuj za mnie” — rozkład na dni (bliskie miejsca razem), dobór brakujących z katalogu, „Cofnij” (DEC-27); zweryfikowana | WARNING, 01.12.2026, kryteria 7/7 spełnione; W1 (drugie kliknięcie usuwa „Cofnij”) do poprawy ([docs/weryfikacja/F07.md](docs/weryfikacja/F07.md)) |
 | F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zbudowana 01.12.2026: w panelu mapy ulice z OpenStreetMap pod pinezkami i liniami, podpis OSM, bez internetu siatka (DEC-26) | PASS z uwagami, 01.12.2026, kryteria 7/7 spełnione; I1, I3, I6 poprawione ([docs/weryfikacja/F09.md](docs/weryfikacja/F09.md)) |
 | F08 | Losowanie miejsc i podpowiedzi z kierunku podróży | MVP-2 | zbudowana 01.12.2026: w oknie „Dodaj miejsca” miejsca z kierunku podróży na górze i „Wylosuj 3 miejsca” (z katalogu, jesienią i zimą najpierw miejsca sezonowe) (DEC-25); 07.12.2026 także dla kraju („Włochy”) i wpisu „Rzym, Włochy”, z grupą „W okolicy: [kraj]” (DEC-28) | WARNING, 01.12.2026, kryteria 6/6 spełnione; W1 i W2 poprawione ([docs/weryfikacja/F08.md](docs/weryfikacja/F08.md)); dopisek DEC-28 (KA7–KA9) czeka na weryfikację |
 
@@ -32,10 +32,43 @@ Osoba planująca wyjazd → zapisuje miejsca na ekranie Odkrywaj → tworzy z ni
 - Zdjęcia pochodzą z Wikimedia Commons i wymagają internetu; bez niego karty pokazują ikony kategorii.
 - Nie sprawdzono jeszcze, czy testerzy przechodzą główną ścieżkę bez pomocy (R1).
 
+## Co sprawdzono, a czego nie
+Sprawdzono:
+- **Testy automatyczne:** `npm test` — 186 testów, 186 przechodzi (07.12.2026). Obejmują kryteria akceptacji z kart funkcji i niezmienniki N1–N5.
+- **Weryfikacja każdej funkcji:** sprawdzał ją agent w osobnej sesji, innej niż ta, w której funkcja powstała. Porównywał funkcję z kryteriami z karty, uruchamiał testy i klikał w przeglądarce na zestawie testowym (szerokość 1024 px i 375 px). Werdykty: F09 — PASS z uwagami; F00, F01, MVP-1 (F02, F04, F05), MVP-2 (F03, F06), F07 i F08 — WARNING, czyli wszystkie kryteria spełnione, ale z ostrzeżeniami do poprawy. Raporty są w [docs/weryfikacja/](docs/weryfikacja/).
+- **Skan bezpieczeństwa (07.12.2026, PASS):** w całej historii git nie ma kluczy ani haseł. Aplikacja wysyła do sieci tylko prośby o zdjęcia z Wikimedia Commons i kafelki mapy z OpenStreetMap, a dane użytkownika zostają w przeglądarce. Tekst wpisany przez użytkownika wyświetla się jako tekst, a `?dev` nie działa na opublikowanej stronie ([docs/weryfikacja/bezpieczenstwo.md](docs/weryfikacja/bezpieczenstwo.md)).
+- **Bramka prawdziwych danych (26.11.2026):** polityki prywatności GitHuba i Wikimedia przeczytałam ja, a repozytorium i informację „O danych” sprawdził agent.
+
+Nie sprawdzono:
+- Czy osoby testujące przejdą główną ścieżkę bez pomocy (R1). Test aplikacji z 2–3 osobami jeszcze się nie odbył; wcześniejszy test z 4 osobami dotyczył prototypu, nie aplikacji.
+- Przeglądarek innych niż oparte na Chromium (Firefox, Safari) i prawdziwego telefonu. Widok telefonu sprawdzano tylko w zwężonym oknie (375 px).
+- Nagłówka Referer, który przeglądarka wysyła do OpenStreetMap i Wikimedia. Wiadomo, jak jest ustawiony, ale nie zmierzono, co faktycznie wychodzi.
+- Dopisku do F08 z 07.12.2026 (podpowiedzi z kraju i okolic, DEC-28): czeka na weryfikację.
+- Polityki prywatności OpenStreetMap (F09): do przeczytania przeze mnie przed udostępnieniem linku.
+- Otwarte ostrzeżenie W1 z F07: drugie kliknięcie „Zaplanuj za mnie” usuwa przycisk „Cofnij”. Jeszcze niepoprawione.
+
+## Co zrobił agent, a co ja
+Ja (właścicielka projektu):
+- przygotowałam materiały wejściowe: brief, klikalny prototyp, opis wyglądu (design.md) i test prototypu z 4 osobami wraz z wnioskami;
+- podejmowałam decyzje produktowe: zakres MVP, odpowiedzi na pytania agenta, decyzje DEC-13–DEC-28 (m.in. nowy wygląd, prawdziwa mapa, „Zaplanuj za mnie”) i sposób naprawy ostrzeżeń po weryfikacji;
+- zatwierdzałam każdą zmianę specyfikacji i każdą zmianę oczekiwanego wyniku testu;
+- przeczytałam polityki prywatności GitHuba i Wikimedia (bramka prawdziwych danych);
+- wysyłam kod na GitHub (`git push`), czyli decyduję o publikacji strony.
+
+Agent (Claude Code):
+- spisał specyfikację, karty funkcji i plan techniczny na podstawie moich materiałów i odpowiedzi;
+- napisał cały kod aplikacji (F00–F09), testy i lokalny serwer (`npm start`);
+- weryfikował każdą funkcję w osobnej sesji, poprawiał ostrzeżenia po moich decyzjach i zrobił skan bezpieczeństwa;
+- prowadził dokumentację: README, docs/plan.md, raporty weryfikacji, plan publikacji i wnioski w .trail/learnings/;
+- robił commity w lokalnym repozytorium.
+
+Czego agent nie robił: nie wysyłał kodu na GitHub, nie zaglądał do moich danych w przeglądarce (błędy odtwarzał na zestawie testowym) i nie zmieniał specyfikacji bez mojej zgody.
+
 ## Bezpieczeństwo i dane
 - Poziom ochrony danych: P0
 - Bramka prawdziwych danych: tak, 26.11.2026 — [docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md), „Bramka prawdziwych danych”; nowa usługa OpenStreetMap (F09, DEC-26): polityka prywatności OSMF do przeczytania przez właścicielkę przed publikacją
 - Weryfikacja MVP-1 (F02, F04, F05, poprawki F01): WARNING, 26.11.2026 — [docs/weryfikacja/MVP.md](docs/weryfikacja/MVP.md); MVP-2 (F03, F06): WARNING, 26.11.2026, ostrzeżenia W1–W3 poprawione — [docs/weryfikacja/MVP-2.md](docs/weryfikacja/MVP-2.md)
+- Weryfikacja F07: WARNING, 01.12.2026 — [docs/weryfikacja/F07.md](docs/weryfikacja/F07.md); skan bezpieczeństwa: PASS, 07.12.2026 — [docs/weryfikacja/bezpieczenstwo.md](docs/weryfikacja/bezpieczenstwo.md)
 - Publikacja: plan i stan w [docs/publikacja.md](docs/publikacja.md)
 
 ## Jak uruchomić lokalnie
