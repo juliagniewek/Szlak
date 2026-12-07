@@ -21,10 +21,10 @@ Osoba planująca wyjazd → zapisuje miejsca na ekranie Odkrywaj → tworzy z ni
 | F06 | Mapa trasy | MVP-2 | zbudowana 26.11.2026: panel mapy obok planu (na telefonie zakładka „Mapa”), wybór „Cała podróż” albo dzień, pinezki z numerami z planu, linie osobno dla każdego dnia, podświetlanie pinezki i punktu listy; zweryfikowana | MVP-2: WARNING, 26.11.2026, kryteria 6/6 spełnione; W1, W2 i W3 poprawione ([docs/weryfikacja/MVP-2.md](docs/weryfikacja/MVP-2.md)) |
 | F07 | Planowanie automatyczne („Zaplanuj za mnie”) | MVP-2 | zbudowana 01.12.2026: w podróży „Atrakcji dziennie” i „Zaplanuj za mnie” — rozkład na dni (bliskie miejsca razem), dobór brakujących z katalogu, „Cofnij” (DEC-27) | czeka na weryfikację |
 | F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zbudowana 01.12.2026: w panelu mapy ulice z OpenStreetMap pod pinezkami i liniami, podpis OSM, bez internetu siatka (DEC-26) | PASS z uwagami, 01.12.2026, kryteria 7/7 spełnione; I1, I3, I6 poprawione ([docs/weryfikacja/F09.md](docs/weryfikacja/F09.md)) |
-| F08 | Losowanie miejsc i podpowiedzi z kierunku podróży | MVP-2 | zbudowana 01.12.2026: w oknie „Dodaj miejsca” miejsca z kierunku podróży na górze i „Wylosuj 3 miejsca” (z katalogu, jesienią i zimą najpierw miejsca sezonowe) (DEC-25) | WARNING, 01.12.2026, kryteria 6/6 spełnione; W1 i W2 poprawione ([docs/weryfikacja/F08.md](docs/weryfikacja/F08.md)) |
+| F08 | Losowanie miejsc i podpowiedzi z kierunku podróży | MVP-2 | zbudowana 01.12.2026: w oknie „Dodaj miejsca” miejsca z kierunku podróży na górze i „Wylosuj 3 miejsca” (z katalogu, jesienią i zimą najpierw miejsca sezonowe) (DEC-25); 07.12.2026 także dla kraju („Włochy”) i wpisu „Rzym, Włochy”, z grupą „W okolicy: [kraj]” (DEC-28) | WARNING, 01.12.2026, kryteria 6/6 spełnione; W1 i W2 poprawione ([docs/weryfikacja/F08.md](docs/weryfikacja/F08.md)); dopisek DEC-28 (KA7–KA9) czeka na weryfikację |
 
 ## Zmiany względem specyfikacji
-- Brak. Nowy wygląd (DEC-23), układ Odkrywaj (DEC-24) i F08 (DEC-25) prawdziwa mapa F09 (DEC-26) i planowanie automatyczne F07 (DEC-27) są wpisane do specyfikacji v1.9.
+- Brak. Nowy wygląd (DEC-23), układ Odkrywaj (DEC-24) i F08 (DEC-25) prawdziwa mapa F09 (DEC-26) i planowanie automatyczne F07 (DEC-27) są wpisane do specyfikacji v1.9; kraj i okolice w F08 (DEC-28) do v1.10.
 
 ## Znane ograniczenia
 - Dane są tylko w jednej przeglądarce na jednym urządzeniu; wyczyszczenie danych przeglądarki je usuwa (R2).

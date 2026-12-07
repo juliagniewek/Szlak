@@ -42,6 +42,46 @@ export function kierunekZKatalogu(p) {
   return MIEJSCA.find((m) => normalizuj(m.miasto) === k)?.miasto ?? null;
 }
 
+/**
+ * Kierunek podróży w E8 (DEC-28): wpis dzielony po przecinkach; pasuje miasto lub region z katalogu,
+ * a gdy go nie ma — kraj z katalogu. „Okolice” to ten sam kraj. Zwraca:
+ * - `pierwsza`: tytuł pierwszej grupy, np. „Z kierunku: Rzym”, „Z kierunku: Włochy”, „W okolicy: Włochy”;
+ * - `nazwa`: miasto albo kraj do opisu losowania i komunikatów;
+ * - `wPierwszej(m)`, `wOkolicy(m)`: czy miejsce należy do pierwszej grupy / do grupy „W okolicy: [kraj]”;
+ * null, gdy nic nie pasuje. F07 nadal używa `kierunekZKatalogu()` (DEC-28: bez zmian).
+ */
+export function dopasowanieKierunku(p) {
+  const czesci = normalizuj(p.kierunek ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+  if (!czesci.length) return null;
+  const caly = czesci.join(", ");
+  const szukaj = [caly, ...czesci];
+  for (const c of szukaj) {
+    const m = MIEJSCA.find((x) => normalizuj(x.miasto) === c);
+    if (m) {
+      const { miasto, kraj } = m;
+      return {
+        pierwsza: `Z kierunku: ${miasto}`, nazwa: miasto, kraj,
+        wPierwszej: (x) => x.miasto === miasto,
+        wOkolicy: (x) => x.kraj === kraj && x.miasto !== miasto
+      };
+    }
+  }
+  for (const c of szukaj) {
+    const m = MIEJSCA.find((x) => normalizuj(x.kraj) === c);
+    if (m) {
+      const { kraj } = m;
+      // Sam kraj („Włochy”) to kierunek; kraj z innym wpisem („Neapol, Włochy”) to okolica.
+      const samKraj = czesci.every((x) => x === c);
+      return {
+        pierwsza: `${samKraj ? "Z kierunku" : "W okolicy"}: ${kraj}`, nazwa: kraj, kraj,
+        wPierwszej: (x) => x.kraj === kraj,
+        wOkolicy: () => false
+      };
+    }
+  }
+  return null;
+}
+
 /** Czy podróż zaczyna się od października do marca (F08, pkt 4). Bez poprawnej daty początku: nie. */
 export function czyJesienZima(p) {
   if (!p.start || !poprawnaData(p.start)) return false;
@@ -50,15 +90,15 @@ export function czyJesienZima(p) {
 }
 
 /**
- * Losuje do 3 id miejsc z kierunku podróży, których nie ma w podróży ani w `wybrane` (F08).
+ * Losuje do 3 id miejsc z pierwszej grupy E8 (kierunek albo kraj, DEC-28), których nie ma w podróży ani w `wybrane` (F08).
  * Jesienią i zimą najpierw miejsca oznaczone „jesien-zima”, potem pozostałe.
  * `losuj` zwraca liczbę z [0, 1); testy podają własną, żeby wynik był powtarzalny.
  */
 export function wylosujMiejsca(p, wybrane, losuj = Math.random) {
-  const kierunek = kierunekZKatalogu(p);
+  const kierunek = dopasowanieKierunku(p);
   if (!kierunek) return [];
   const wPodrozy = new Set(p.punkty.map((pk) => pk.miejsce));
-  const wolne = MIEJSCA.filter((m) => m.miasto === kierunek && !wPodrozy.has(m.id) && !wybrane.has(m.id));
+  const wolne = MIEJSCA.filter((m) => kierunek.wPierwszej(m) && !wPodrozy.has(m.id) && !wybrane.has(m.id));
   const sezonowe = (m) => m.oznaczenia.includes("jesien-zima");
   const [pierwsze, reszta] = czyJesienZima(p)
     ? [wolne.filter(sezonowe), wolne.filter((m) => !sezonowe(m))]
@@ -78,9 +118,9 @@ function tasuj(lista, losuj) {
 
 /** Tekst pod przyciskiem losowania, np. „Losuję z: Rzym · najpierw miejsca na jesień i zimę”. */
 export function opisLosowania(p) {
-  const kierunek = kierunekZKatalogu(p);
+  const kierunek = dopasowanieKierunku(p);
   if (!kierunek) return "";
-  return `Losuję z: ${kierunek}${czyJesienZima(p) ? " · najpierw miejsca na jesień i zimę" : ""}`;
+  return `Losuję z: ${kierunek.nazwa}${czyJesienZima(p) ? " · najpierw miejsca na jesień i zimę" : ""}`;
 }
 
 /**
@@ -88,7 +128,7 @@ export function opisLosowania(p) {
  * (weryfikacja F08, W2: w komunikacie liczba, nie litera n).
  */
 export function komunikatLosowania(p, liczba, razem = liczba) {
-  if (!liczba) return `Wszystkie miejsca z kierunku ${kierunekZKatalogu(p)} są już w podróży albo zaznaczone.`;
+  if (!liczba) return `Wszystkie miejsca z kierunku ${dopasowanieKierunku(p)?.nazwa} są już w podróży albo zaznaczone.`;
   const slowo = liczba === 1 ? "miejsce" : "miejsca";
   return `Wylosowano ${liczba} ${slowo}. Sprawdź je i kliknij „Dodaj (${razem})”.`;
 }
@@ -105,17 +145,20 @@ export function losujWOknie(p, okno, losuj = Math.random) {
 
 /**
  * Lista z polami wyboru. `wybrane`: Set id miejsc wybranych w tym oknie.
- * Gdy kierunek podróży jest w katalogu: grupa „Z kierunku: …” na górze i „Inne miejsca” niżej (F08).
+ * Gdy kierunek podróży jest w katalogu: grupa „Z kierunku: …” na górze i „Inne miejsca” niżej (F08);
+ * między nimi „W okolicy: [kraj]” z pozostałymi miejscami z kraju; kraj sam albo z miastem spoza katalogu (DEC-28).
  */
 export function listaDodawania(stan, p, fraza, wybrane) {
   const lista = miejscaDoDodania(stan, p, fraza);
   if (!lista.length) return html`<p class="muted">Brak wyników.</p>`;
-  const kierunek = kierunekZKatalogu(p);
+  const kierunek = dopasowanieKierunku(p);
   if (!kierunek) return listaPol(lista, wybrane);
-  const zKierunku = lista.filter((x) => x.miejsce.miasto === kierunek);
-  const inne = lista.filter((x) => x.miejsce.miasto !== kierunek);
+  const pierwsza = lista.filter((x) => kierunek.wPierwszej(x.miejsce));
+  const okolica = lista.filter((x) => kierunek.wOkolicy(x.miejsce));
+  const inne = lista.filter((x) => !kierunek.wPierwszej(x.miejsce) && !kierunek.wOkolicy(x.miejsce));
   return html`
-    ${zKierunku.length ? html`<h3 class="grupa-dodawania">Z kierunku: ${kierunek}</h3>${listaPol(zKierunku, wybrane)}` : ""}
+    ${pierwsza.length ? html`<h3 class="grupa-dodawania">${kierunek.pierwsza}</h3>${listaPol(pierwsza, wybrane)}` : ""}
+    ${okolica.length ? html`<h3 class="grupa-dodawania">W okolicy: ${kierunek.kraj}</h3>${listaPol(okolica, wybrane)}` : ""}
     ${inne.length ? html`<h3 class="grupa-dodawania">Inne miejsca</h3>${listaPol(inne, wybrane)}` : ""}`;
 }
 
@@ -149,13 +192,13 @@ export function widokDodawania(stan, p, fraza = "", wybrane = new Set()) {
     <div class="okno-tresc dodawanie">
       <p class="etykieta">${p.nazwa}</p>
       <h2 id="dodawanie-tytul">Dodaj miejsca</h2>
-      <p class="maly muted">${kierunekZKatalogu(p) ? "Miejsca z kierunku podróży są na górze, w każdej grupie najpierw zapisane (♥)." : "Zapisane miejsca (♥) są na górze listy."} Dodane trafią do „Do zaplanowania”.</p>
+      <p class="maly muted">${dopasowanieKierunku(p) ? "Miejsca z kierunku podróży i z okolic są na górze, w każdej grupie najpierw zapisane (♥)." : "Zapisane miejsca (♥) są na górze listy."} Dodane trafią do „Do zaplanowania”.</p>
       <div class="pole">
         <label for="pole-szukaj-dodawanie">Szukaj w katalogu</label>
         <input type="search" id="pole-szukaj-dodawanie" data-wpis="szukaj-dodawanie" value="${fraza}" autocomplete="off"
           placeholder="np. Rzym, kawiarnia">
       </div>
-      ${kierunekZKatalogu(p) ? html`
+      ${dopasowanieKierunku(p) ? html`
         <div class="losowanie">
           <button type="button" class="btn" data-akcja="losuj-miejsca">${ikona("kompas", 18)}Wylosuj ${LICZBA_LOSOWANYCH} miejsca</button>
           <p class="maly muted">${opisLosowania(p)}</p>

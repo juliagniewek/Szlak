@@ -44,11 +44,12 @@ test("F08-KA1: E8 w podróży do Rzymu ma grupę „Z kierunku: Rzym” na górz
   const { stan, p } = start();
   const kod = tekst(listaDodawania(stan, p, "", new Set()));
   const g = grupy(kod);
-  assert.deepEqual(Object.keys(g), ["Z kierunku: Rzym", "Inne miejsca"]);
+  // DEC-28 (zgoda właścicielki 07.12.2026): między grupami „W okolicy: Włochy” z pozostałymi miejscami z Włoch.
+  assert.deepEqual(Object.keys(g), ["Z kierunku: Rzym", "W okolicy: Włochy", "Inne miejsca"]);
   const rzym = MIEJSCA.filter((m) => m.miasto === "Rzym").map((m) => m.id);
   assert.deepEqual([...g["Z kierunku: Rzym"]].sort(), [...rzym].sort());
-  assert.ok(g["Inne miejsca"].every((id) => miejsce(id).miasto !== "Rzym"));
-  assert.equal(g["Inne miejsca"].length, MIEJSCA.length - rzym.length);
+  assert.ok(g["Inne miejsca"].every((id) => miejsce(id).kraj !== "Włochy"));
+  assert.equal(g["Inne miejsca"].length, MIEJSCA.filter((m) => m.kraj !== "Włochy").length);
   // W grupie najpierw zapisane (♥), jak w F05.
   assert.deepEqual(g["Z kierunku: Rzym"].slice(0, 3).sort(), [...W_PODROZY].sort());
   // Wyszukiwanie filtruje obie grupy; pusta grupa nie ma nagłówka.
@@ -190,4 +191,85 @@ test("weryfikacja F08, W1: losowanie przy wpisanym haśle czyści hasło i wylos
   for (const id of wylosowane) assert.match(kod, new RegExp(`data-id="${id}" checked>`), `${id} widoczne i zaznaczone`);
   assert.equal(komunikatLosowania(p, wylosowane.length, okno.wybrane.size),
     `Wylosowano 3 miejsca. Sprawdź je i kliknij „Dodaj (${okno.wybrane.size})”.`);
+});
+
+// DEC-28 (07.12.2026): kraj i wpis z przecinkiem; „okolice” to ten sam kraj. Fikcyjne kopie podróży z F00.
+const zKraju = (kraj) => MIEJSCA.filter((m) => m.kraj === kraj).map((m) => m.id);
+const zMiasta = (miasto) => MIEJSCA.filter((m) => m.miasto === miasto).map((m) => m.id);
+
+test("F08-KA7 (DEC-28): „Rzym, Włochy” → „Z kierunku: Rzym”, „W okolicy: Włochy” (Dolomity), „Inne miejsca”; losuje tylko z Rzymu", () => {
+  const { stan, p } = start();
+  const q = { ...p, kierunek: "Rzym, Włochy" };
+  const g = grupy(tekst(listaDodawania(stan, q, "", new Set())));
+  assert.deepEqual(Object.keys(g), ["Z kierunku: Rzym", "W okolicy: Włochy", "Inne miejsca"]);
+  assert.deepEqual([...g["Z kierunku: Rzym"]].sort(), zMiasta("Rzym").sort());
+  assert.deepEqual([...g["W okolicy: Włochy"]].sort(), zMiasta("Dolomity").sort());
+  assert.ok(g["Inne miejsca"].every((id) => miejsce(id).kraj !== "Włochy"));
+  assert.equal(opisLosowania(q), "Losuję z: Rzym · najpierw miejsca na jesień i zimę");
+  for (const liczby of [[0], [0.99], [0.5, 0.2]]) {
+    const wynik = wylosujMiejsca(q, new Set(), losowanie(...liczby));
+    assert.equal(wynik.length, LICZBA_LOSOWANYCH);
+    assert.ok(wynik.every((id) => miejsce(id).miasto === "Rzym"), `losowanie ${liczby}`);
+  }
+  // Kolejność części nie ma znaczenia; F07 nadal widzi tylko dokładne miasto.
+  assert.deepEqual(Object.keys(grupy(tekst(listaDodawania(stan, { ...p, kierunek: "włochy, rzym" }, "", new Set())))),
+    ["Z kierunku: Rzym", "W okolicy: Włochy", "Inne miejsca"]);
+  assert.equal(kierunekZKatalogu(q), null);
+});
+
+test("F08-KA8 (DEC-28): „Włochy” → „Z kierunku: Włochy” z Rzymem i Dolomitami; losowanie tylko z Włoch", () => {
+  const { stan, p } = start();
+  for (const kierunek of ["Włochy", " wlochy "]) {
+    const q = { ...p, kierunek };
+    const g = grupy(tekst(listaDodawania(stan, q, "", new Set())));
+    assert.deepEqual(Object.keys(g), ["Z kierunku: Włochy", "Inne miejsca"], kierunek);
+    assert.deepEqual([...g["Z kierunku: Włochy"]].sort(), zKraju("Włochy").sort());
+    const okno = tekst(widokDodawania(stan, q, "", new Set()));
+    assert.match(okno, /data-akcja="losuj-miejsca"/);
+    assert.match(okno, /Losuję z: Włochy · najpierw miejsca na jesień i zimę/);
+    assert.equal(opisLosowania({ ...q, start: "2026-07-10" }), "Losuję z: Włochy");
+  }
+  const q = { ...p, kierunek: "Włochy" };
+  // Wszystkie wolne miejsca z Włoch da się wylosować; nic spoza Włoch.
+  const wolne = zKraju("Włochy").filter((id) => !W_PODROZY.includes(id));
+  const wybrane = new Set();
+  for (let i = 0; i < 10; i++) for (const id of wylosujMiejsca(q, wybrane, losowanie(0.37, 0.81))) wybrane.add(id);
+  assert.deepEqual([...wybrane].sort(), [...wolne].sort());
+  assert.equal(komunikatLosowania(q, 0), "Wszystkie miejsca z kierunku Włochy są już w podróży albo zaznaczone.");
+  // Jesienią i zimą najpierw miejsca sezonowe z całego kraju.
+  const sezonowe = MIEJSCA.filter((m) => m.kraj === "Włochy" && m.oznaczenia.includes("jesien-zima") && !W_PODROZY.includes(m.id));
+  const pierwsze = wylosujMiejsca(q, new Set(), losowanie(0.99)).slice(0, Math.min(sezonowe.length, LICZBA_LOSOWANYCH));
+  assert.ok(pierwsze.every((id) => miejsce(id).oznaczenia.includes("jesien-zima")));
+  // Kraj z jednym kierunkiem: „Polska” → wszystkie miejsca z Krakowa.
+  const pl = grupy(tekst(listaDodawania(stan, { ...p, kierunek: "Polska" }, "", new Set())));
+  assert.deepEqual([...pl["Z kierunku: Polska"]].sort(), zMiasta("Kraków").sort());
+});
+
+test("F08-KA9 (DEC-28): „Neapol, Włochy” → „W okolicy: Włochy”; „Paryż, Francja” → lista jak dotąd; F07 bez zmian", () => {
+  const { stan, p } = start();
+  const q = { ...p, kierunek: "Neapol, Włochy" };
+  const g = grupy(tekst(listaDodawania(stan, q, "", new Set())));
+  assert.deepEqual(Object.keys(g), ["W okolicy: Włochy", "Inne miejsca"]);
+  assert.deepEqual([...g["W okolicy: Włochy"]].sort(), zKraju("Włochy").sort());
+  assert.equal(opisLosowania(q), "Losuję z: Włochy · najpierw miejsca na jesień i zimę");
+  assert.ok(wylosujMiejsca(q, new Set(), losowanie(0.3)).every((id) => miejsce(id).kraj === "Włochy"));
+
+  for (const kierunek of ["Paryż, Francja", "Francja", " , "]) {
+    const r = { ...p, kierunek };
+    const kod = tekst(widokDodawania(stan, r, "", new Set()));
+    assert.ok(!kod.includes("grupa-dodawania"), kierunek);
+    assert.ok(!kod.includes("losuj-miejsca"), kierunek);
+    assert.deepEqual(wylosujMiejsca(r, new Set()), []);
+  }
+  // F07 (DEC-28: bez zmian): kraj i wpis z przecinkiem nie dają dobierania z katalogu.
+  for (const kierunek of ["Włochy", "Rzym, Włochy", "Neapol, Włochy"]) {
+    assert.equal(kierunekZKatalogu({ ...p, kierunek }), null, kierunek);
+  }
+});
+
+test("DEC-28: wpis użytkownika z kodem strony nie trafia do nagłówków grup", () => {
+  const { stan, p } = start();
+  const kod = tekst(widokDodawania(stan, { ...p, kierunek: "<b>x</b>, Włochy" }, "", new Set()));
+  assert.ok(!kod.includes("<b>x</b>"));
+  assert.match(kod, /W okolicy: Włochy/);
 });
