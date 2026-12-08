@@ -55,7 +55,7 @@ Ja (właścicielka projektu):
 - podejmowałam decyzje produktowe: zakres MVP, odpowiedzi na pytania agenta, decyzje DEC-13–DEC-30 (m.in. nowy wygląd, prawdziwa mapa, „Zaplanuj za mnie”, przeciąganie kafelków zamiast listy „Przenieś do…”) i sposób naprawy ostrzeżeń po weryfikacji;
 - zdecydowałam, że aplikacja zostaje bez logowania (07.12.2026), i odłożyłam pobieranie miejsc z API Wikipedii na później: zamiast przebudowy na kilka wieczorów wybrałam 3 nowe miasta w katalogu (DEC-29);
 - zatwierdzałam każdą zmianę specyfikacji i każdą zmianę oczekiwanego wyniku testu;
-- przeczytałam polityki prywatności GitHuba i Wikimedia (bramka prawdziwych danych);
+- przeczytałam polityki prywatności GitHuba i Wikimedia (bramka prawdziwych danych i mapy);
 - wysyłam kod na GitHub (`git push`), czyli decyduję o publikacji strony.
 
 Agent (Claude Code):
