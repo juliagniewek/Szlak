@@ -33,10 +33,10 @@ function problemyZdjecia(z) {
   return problemy;
 }
 
-test("KA2: katalog ma 41 miejsc i 5 kierunków", () => {
-  assert.equal(MIEJSCA.length, 41);
-  assert.equal(KIERUNKI.length, 5);
-  assert.deepEqual(KIERUNKI.map((k) => k.miasto), ["Rzym", "Lizbona", "Kraków", "Barcelona", "Dolomity"]);
+test("KA2: katalog ma 65 miejsc i 8 kierunków (F10: Paryż, Praga, Wiedeń)", () => {
+  assert.equal(MIEJSCA.length, 65);
+  assert.equal(KIERUNKI.length, 8);
+  assert.deepEqual(KIERUNKI.map((k) => k.miasto), ["Rzym", "Lizbona", "Kraków", "Barcelona", "Dolomity", "Paryż", "Praga", "Wiedeń"]);
 });
 
 test("KA2: każde miejsce ma nazwę, miasto, kraj i kategorię z listy", () => {
@@ -108,4 +108,19 @@ test("DEC-22: każda licencja zdjęcia w katalogu ma adres swojego tekstu na cre
   // Nieznana nazwa → brak adresu (podpis pokazuje samą nazwę); nazwy pól obiektu nie są licencjami.
   assert.equal(adresLicencji("Licencja nieznana"), null);
   assert.equal(adresLicencji("toString"), null);
+});
+
+test("F10 (DEC-29): Paryż, Praga i Wiedeń mają po 8 miejsc z opisem do 200 znaków, współrzędnymi i licencją zdjęcia z listy", () => {
+  for (const [miasto, kraj] of [["Paryż", "Francja"], ["Praga", "Czechy"], ["Wiedeń", "Austria"]]) {
+    const miejsca = MIEJSCA.filter((m) => m.miasto === miasto);
+    assert.equal(miejsca.length, 8, miasto);
+    for (const m of miejsca) {
+      assert.equal(m.kraj, kraj, m.id);
+      assert.ok(m.opis.length <= 200, m.id);
+      assert.ok(Array.isArray(m.wsp) && m.wsp.length === 2, m.id);
+      if (m.zdjecie) assert.ok(adresLicencji(m.zdjecie.licencja), `${m.id}: ${m.zdjecie.licencja}`);
+    }
+    const k = KIERUNKI.find((x) => x.miasto === miasto);
+    assert.ok(k && k.kraj === kraj && k.zdjecie, miasto);
+  }
 });

@@ -1,7 +1,8 @@
 // Katalog miejsc: dane startowe tylko do odczytu (DEC-11).
 // Przeniesione z prototypu (PLACES, DESTS, PHOTOS) jako dane, nie kod.
 // Prawdziwe miejsca, przybliżone współrzędne, bez adresów i nazw firm (DEC-8).
-// Zdjęcia: Wikimedia Commons. Autor i licencja odczytane ze strony każdego pliku 25.11.2026 (DEC-13).
+// Zdjęcia: Wikimedia Commons. Autor i licencja odczytane ze strony każdego pliku 25.11.2026 (DEC-13);
+// dla Paryża, Pragi i Wiednia (F10) 08.12.2026 z danych pliku w Commons (Artist, LicenseShortName).
 // Zdjęcie bez jasnej licencji ma wartość null i karta pokazuje ikonę kategorii (A4).
 
 /** Kategorie miejsc: etykieta, ikona z ikony.js i gradient zastępczy (A4). */
@@ -23,7 +24,7 @@ export const OZNACZENIA = {
   "mniej-znane": "Mniej znane"
 };
 
-/** 41 miejsc w kolejności z prototypu (ta kolejność służy też do sortowania „Popularne” w F03). */
+/** 65 miejsc: 41 z prototypu, potem 24 z Paryża, Pragi i Wiednia (F10, DEC-29). Ta kolejność służy też do sortowania „Popularne” w F03. */
 export const MIEJSCA = [
   {
     id: "rzym-koloseum", nazwa: "Koloseum", miasto: "Rzym", kraj: "Włochy", kategoria: "kultura",
@@ -275,9 +276,154 @@ export const MIEJSCA = [
     wsp: [41.385, 2.182], oznaczenia: ["mniej-znane","jesien-zima"],
     zdjecie: { plik: "4/46/TapasenBarcelona.JPG", autor: "Elemaki", licencja: "CC BY 3.0" }
   }
+,
+  {
+    id: "par-eiffel", nazwa: "Wieża Eiffla", miasto: "Paryż", kraj: "Francja", kategoria: "punkt",
+    opis: "Żelazna wieża z 1889 roku i symbol Paryża. Z tarasów widać całe miasto; najkrótsze kolejki są rano.",
+    wsp: [48.8583, 2.2946], oznaczenia: ["popularne"],
+    zdjecie: { plik: "b/b7/Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg", autor: "Jorge Royan", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "par-luwr", nazwa: "Luwr", miasto: "Paryż", kraj: "Francja", kategoria: "kultura",
+    opis: "Dawny pałac królewski, dziś jedno z największych muzeów świata. Szklana piramida to główne wejście.",
+    wsp: [48.8606, 2.3376], oznaczenia: ["popularne","jesien-zima"],
+    zdjecie: { plik: "6/66/Louvre_Museum_Wikimedia_Commons.jpg", autor: "Benh LIEU SONG", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "par-notre-dame", nazwa: "Katedra Notre-Dame", miasto: "Paryż", kraj: "Francja", kategoria: "kultura",
+    opis: "Gotycka katedra na wyspie Cité, odbudowana po pożarze z 2019 roku.",
+    wsp: [48.8531, 2.3497], oznaczenia: ["popularne"],
+    zdjecie: { plik: "b/b4/Cath%C3%A9drale_Notre-Dame_de_Paris,_20_March_2014.jpg", autor: "DXR", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "par-montmartre", nazwa: "Montmartre", miasto: "Paryż", kraj: "Francja", kategoria: "miasta",
+    opis: "Wzgórze artystów z bazyliką Sacré-Cœur, krętymi uliczkami i widokiem na miasto.",
+    wsp: [48.8869, 2.3411], oznaczenia: [],
+    zdjecie: { plik: "1/10/View_from_Notre-Dame_de_Paris,_24_June_2014_004.jpg", autor: "Navin75", licencja: "CC BY-SA 2.0" }
+  },
+  {
+    id: "par-luk", nazwa: "Łuk Triumfalny", miasto: "Paryż", kraj: "Francja", kategoria: "kultura",
+    opis: "Pomnik zwycięstw napoleońskich na końcu Pól Elizejskich, z tarasem widokowym na dachu.",
+    wsp: [48.8736, 2.295], oznaczenia: [],
+    zdjecie: { plik: "1/1a/Arc_de_Triomphe_-_Ao%C3%BBt_2026.jpg", autor: "ZeusUpsistos", licencja: "CC BY-SA 4.0" }
+  },
+  {
+    id: "par-luksemburski", nazwa: "Ogród Luksemburski", miasto: "Paryż", kraj: "Francja", kategoria: "natura",
+    opis: "Park przy Pałacu Luksemburskim z fontannami, alejkami i krzesłami do odpoczynku.",
+    wsp: [48.8469, 2.3369], oznaczenia: ["mniej-znane"],
+    zdjecie: { plik: "a/af/Palais_du_Luxembourg,_South_View_140116_1.jpg", autor: "DXR", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "par-orsay", nazwa: "Musée d’Orsay", miasto: "Paryż", kraj: "Francja", kategoria: "kultura",
+    opis: "Muzeum impresjonistów w dawnym dworcu kolejowym nad Sekwaną.",
+    wsp: [48.86, 2.327], oznaczenia: ["jesien-zima"],
+    zdjecie: { plik: "b/b3/Gare_d%27Orsay_%2849570190081%29.jpg", autor: "Cheng-en Cheng", licencja: "CC BY-SA 2.0" }
+  },
+  {
+    id: "par-croissant", nazwa: "Kawiarnia z croissantem w Le Marais", miasto: "Paryż", kraj: "Francja", kategoria: "kawiarnia",
+    opis: "Poranna kawa i świeże pieczywo w starej dzielnicy pełnej małych sklepów.",
+    wsp: [48.8575, 2.3615], oznaczenia: ["mniej-znane"],
+    zdjecie: null
+  },
+  {
+    id: "pra-most-karola", nazwa: "Most Karola", miasto: "Praga", kraj: "Czechy", kategoria: "kultura",
+    opis: "Kamienny most z XIV wieku z barokowymi figurami świętych. Najspokojniej jest o świcie.",
+    wsp: [50.0864, 14.4117], oznaczenia: ["popularne"],
+    zdjecie: { plik: "9/9b/Praha_2005-09-20_karl%C5%AFv_most.jpg", autor: "Patrick-Emil Zörner (Paddy)", licencja: "CC BY-SA 2.0 de" }
+  },
+  {
+    id: "pra-zamek", nazwa: "Zamek Praski", miasto: "Praga", kraj: "Czechy", kategoria: "kultura",
+    opis: "Ogromny zespół zamkowy na Hradczanach z katedrą św. Wita i Złotą Uliczką.",
+    wsp: [50.09, 14.4], oznaczenia: ["popularne"],
+    zdjecie: { plik: "c/ca/Night_view_of_the_Castle_and_Charles_Bridge,_Prague_-_8034.jpg", autor: "Jorge Royan", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "pra-rynek", nazwa: "Rynek Staromiejski", miasto: "Praga", kraj: "Czechy", kategoria: "miasta",
+    opis: "Główny plac Starego Miasta z ratuszem, zegarem astronomicznym i kościołem Marii Panny przed Tynem.",
+    wsp: [50.0875, 14.4211], oznaczenia: ["popularne"],
+    zdjecie: { plik: "1/1c/Prague_Old_Town_Square,_Czech_Republic_-_Oct_2010.jpg", autor: "Diliff", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "pra-petrin", nazwa: "Wzgórze Petřín", miasto: "Praga", kraj: "Czechy", kategoria: "punkt",
+    opis: "Zielone wzgórze z wieżą widokową podobną do Wieży Eiffla. Na górę wjeżdża kolejka.",
+    wsp: [50.0817, 14.3944], oznaczenia: ["mniej-znane"],
+    zdjecie: { plik: "4/4b/Petrin_Praha.jpg", autor: "Ludek", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "pra-josefov", nazwa: "Josefov", miasto: "Praga", kraj: "Czechy", kategoria: "miasta",
+    opis: "Dawna dzielnica żydowska z synagogami i Starym Cmentarzem Żydowskim.",
+    wsp: [50.09, 14.4185], oznaczenia: [],
+    zdjecie: { plik: "1/19/Prague_-_Old_Jewish_Cemetery_Nov2004-2.jpg", autor: "Maros", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    id: "pra-wyszehrad", nazwa: "Wyszehrad", miasto: "Praga", kraj: "Czechy", kategoria: "kultura",
+    opis: "Dawna twierdza nad Wełtawą z cmentarzem zasłużonych i widokiem na miasto. Mniej turystów niż na Hradczanach.",
+    wsp: [50.0644, 14.4176], oznaczenia: ["mniej-znane"],
+    zdjecie: { plik: "1/11/Czech-2013-Prague-Vy%C5%A1ehrad_cemetery_arcade.jpg", autor: "Godot13", licencja: "CC BY-SA 4.0" }
+  },
+  {
+    id: "pra-klementinum", nazwa: "Klementinum", miasto: "Praga", kraj: "Czechy", kategoria: "kultura",
+    opis: "Barokowy zespół dawnego kolegium jezuitów z bogato zdobioną biblioteką i wieżą astronomiczną.",
+    wsp: [50.0867, 14.4164], oznaczenia: ["jesien-zima"],
+    zdjecie: { plik: "8/80/Klementinum_%E2%80%93_pr%C5%AF%C4%8Del%C3%AD_z_Mari%C3%A1nsk%C3%A9ho_n%C3%A1m%C4%9Bst%C3%AD.jpg", autor: "Skot", licencja: "CC BY-SA 4.0" }
+  },
+  {
+    id: "pra-knedliki", nazwa: "Gospoda z knedlikami na Małej Stranie", miasto: "Praga", kraj: "Czechy", kategoria: "jedzenie",
+    opis: "Czeska kuchnia: gulasz, knedliki i zupa w chlebie, dobra na chłodny dzień.",
+    wsp: [50.0878, 14.4045], oznaczenia: ["jesien-zima"],
+    zdjecie: null
+  },
+  {
+    id: "wie-schonbrunn", nazwa: "Pałac Schönbrunn", miasto: "Wiedeń", kraj: "Austria", kategoria: "kultura",
+    opis: "Letnia rezydencja Habsburgów z ogrodami, glorietą na wzgórzu i najstarszym zoo na świecie.",
+    wsp: [48.1833, 16.3126], oznaczenia: ["popularne"],
+    zdjecie: { plik: "4/41/Schloss_Sch%C3%B6nbrunn_Wien_2014_%28Zuschnitt_2%29.jpg", autor: "Thomas Wolf, www.foto-tw.de", licencja: "CC BY-SA 3.0 de" }
+  },
+  {
+    id: "wie-szczepan", nazwa: "Katedra św. Szczepana", miasto: "Wiedeń", kraj: "Austria", kategoria: "kultura",
+    opis: "Gotycka katedra w samym centrum z kolorowym dachem z dachówek. Z południowej wieży widać całe miasto.",
+    wsp: [48.2083, 16.3728], oznaczenia: ["popularne"],
+    zdjecie: { plik: "d/dd/Wien_-_Stephansdom_%281%29.JPG", autor: "C.Stadler/Bwag", licencja: "CC BY-SA 4.0" }
+  },
+  {
+    id: "wie-hofburg", nazwa: "Hofburg", miasto: "Wiedeń", kraj: "Austria", kategoria: "kultura",
+    opis: "Dawny pałac cesarski z komnatami cesarzowej Sisi, skarbcem i Hiszpańską Szkołą Jazdy.",
+    wsp: [48.2055, 16.3651], oznaczenia: ["jesien-zima"],
+    zdjecie: { plik: "a/a3/Burg_Galerie_-_Hofburg.jpg", autor: "Chepry", licencja: "CC BY-SA 2.0" }
+  },
+  {
+    id: "wie-belweder", nazwa: "Belweder", miasto: "Wiedeń", kraj: "Austria", kategoria: "kultura",
+    opis: "Barokowy pałac z ogrodem i galerią, w której wisi „Pocałunek” Klimta.",
+    wsp: [48.1904, 16.3812], oznaczenia: ["mniej-znane"],
+    zdjecie: { plik: "f/f8/Wien_-_Schloss_Belvedere,_oberes_%281%29.JPG", autor: "C.Stadler/Bwag", licencja: "CC BY-SA 4.0" }
+  },
+  {
+    id: "wie-prater", nazwa: "Prater i diabelski młyn", miasto: "Wiedeń", kraj: "Austria", kategoria: "aktywnosc",
+    opis: "Duży park z wesołym miasteczkiem i zabytkowym diabelskim młynem z 1897 roku.",
+    wsp: [48.2161, 16.3956], oznaczenia: [],
+    zdjecie: { plik: "f/fa/Wien,_Prater,_Riesenrad_--_2018_--_3163.jpg", autor: "Dietmar Rabich", licencja: "CC BY-SA 4.0" }
+  },
+  {
+    id: "wie-muzeum-sztuki", nazwa: "Muzeum Historii Sztuki", miasto: "Wiedeń", kraj: "Austria", kategoria: "kultura",
+    opis: "Zbiory dawnych mistrzów, m.in. Bruegla, w pałacowym gmachu przy Ringu.",
+    wsp: [48.2037, 16.362], oznaczenia: ["jesien-zima"],
+    zdjecie: { plik: "2/21/IMG_0089_-_Wien_-_Kunsthistorisches_Museum.JPG", autor: "Andrew Bossi", licencja: "CC BY-SA 2.5" }
+  },
+  {
+    id: "wie-hundertwasser", nazwa: "Hundertwasserhaus", miasto: "Wiedeń", kraj: "Austria", kategoria: "kultura",
+    opis: "Kolorowy dom mieszkalny bez prostych linii, zaprojektowany przez Friedensreicha Hundertwassera.",
+    wsp: [48.2075, 16.3939], oznaczenia: ["mniej-znane"],
+    zdjecie: { plik: "c/cb/Wien_-_Hundertwasserhaus_%2803%29.JPG", autor: "C.Stadler/Bwag", licencja: "CC BY-SA 4.0" }
+  },
+  {
+    id: "wie-kawiarnia", nazwa: "Kawiarnia wiedeńska z tortem Sachera", miasto: "Wiedeń", kraj: "Austria", kategoria: "kawiarnia",
+    opis: "Marmurowe stoliki, gazety na drewnianych uchwytach i kawa z bitą śmietaną.",
+    wsp: [48.2069, 16.3687], oznaczenia: ["jesien-zima"],
+    zdjecie: null
+  }
 ];
 
-/** 5 kierunków na ekranie Odkrywaj i w podpowiedziach formularza podróży. */
+/** 8 kierunków na ekranie Odkrywaj i w podpowiedziach formularza podróży (Paryż, Praga i Wiedeń od F10, DEC-29). */
 export const KIERUNKI = [
   {
     miasto: "Rzym", kraj: "Włochy", tekst: "Antyk, barokowe place i długie kolacje.",
@@ -298,6 +444,19 @@ export const KIERUNKI = [
   {
     miasto: "Dolomity", kraj: "Włochy", tekst: "Szczyty, jeziora i górskie łąki.",
     zdjecie: { plik: "4/4f/2019_Tre_Cime.jpg", autor: "Tiia Monto", licencja: "CC BY-SA 3.0" }
+  }
+,
+  {
+    miasto: "Paryż", kraj: "Francja", tekst: "Muzea, bulwary nad Sekwaną i kawiarnie.",
+    zdjecie: { plik: "b/b7/Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg", autor: "Jorge Royan", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    miasto: "Praga", kraj: "Czechy", tekst: "Mosty, wieże i stare kamienice.",
+    zdjecie: { plik: "c/ca/Night_view_of_the_Castle_and_Charles_Bridge,_Prague_-_8034.jpg", autor: "Jorge Royan", licencja: "CC BY-SA 3.0" }
+  },
+  {
+    miasto: "Wiedeń", kraj: "Austria", tekst: "Pałace, muzea i kawiarnie.",
+    zdjecie: { plik: "4/41/Schloss_Sch%C3%B6nbrunn_Wien_2014_%28Zuschnitt_2%29.jpg", autor: "Thomas Wolf, www.foto-tw.de", licencja: "CC BY-SA 3.0 de" }
   }
 ];
 
@@ -332,6 +491,8 @@ const ADRESY_LICENCJI = {
   "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
   "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
   "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "CC BY-SA 2.0 de": "https://creativecommons.org/licenses/by-sa/2.0/de/",
+  "CC BY-SA 2.5": "https://creativecommons.org/licenses/by-sa/2.5/",
   "CC BY-SA 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
   "CC BY-SA 3.0 de": "https://creativecommons.org/licenses/by-sa/3.0/de/",
   "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"

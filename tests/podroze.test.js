@@ -81,7 +81,7 @@ test("KA1: 3 zaznaczone miejsca z Rzymu → formularz ma kierunek „Rzym” i n
   assert.match(kod, /Nowa podróż: 3 miejsca/);
 });
 
-test("kierunek: najczęstsze miasto zaznaczonych miejsc; lista ma „Wybierz z listy…”, 5 kierunków i 4 kraje", () => {
+test("kierunek: najczęstsze miasto zaznaczonych miejsc; lista ma „Wybierz z listy…”, 8 kierunków i 7 krajów", () => {
   const m = (id) => miejsce(id);
   assert.equal(najczestszeMiasto([m("lis-belem"), m("rzym-koloseum"), m("rzym-panteon")]), "Rzym");
   assert.equal(najczestszeMiasto([]), "");
@@ -89,8 +89,8 @@ test("kierunek: najczęstsze miasto zaznaczonych miejsc; lista ma „Wybierz z l
 
   const kod = tekst(widokFormularzaPodrozy({ tryb: "nowa", id: "p-1", wartosci: wartosciNowej([]) }));
   assert.match(kod, /<option value="">Wybierz z listy…<\/option>/);
-  assert.equal(KIERUNKI.length, 5);
-  assert.deepEqual(KRAJE, ["Włochy", "Portugalia", "Polska", "Hiszpania"]);
+  assert.equal(KIERUNKI.length, 8);
+  assert.deepEqual(KRAJE, ["Włochy", "Portugalia", "Polska", "Hiszpania", "Francja", "Czechy", "Austria"]);
   const opcje = [...kod.matchAll(/<option value="([^"]+)"/g)].map((x) => x[1]);
   assert.deepEqual(opcje, [...KIERUNKI.map((k) => k.miasto), ...KRAJE]);
   assert.match(kod, /data-zmiana="wybierz-kierunek"/, "wybór z listy wpisuje kierunek do pola (app.js)");

@@ -20,9 +20,9 @@ function nazwyZKart(kod) {
   return [...kod.matchAll(/class="jak-link"[^>]*>([^<]*)</g)].map((m) => m[1]);
 }
 
-test("KA1 (HTML): E1 ma 5 kierunków i sekcje Wyróżnione, Popularne, Na jesień i zimę, Mniej znane", () => {
+test("KA1 (HTML): E1 ma 8 kierunków i sekcje Wyróżnione, Popularne, Na jesień i zimę, Mniej znane", () => {
   const kod = tekst(widokOdkrywaj());
-  assert.equal(policz(kod, /<a class="kierunek"/g), 5);
+  assert.equal(policz(kod, /<a class="kierunek"/g), 8);
   for (const naglowek of ["Wyróżnione kierunki", "Popularne miejsca", "Na jesień i zimę", "Mniej znane miejsca"]) {
     assert.ok(kod.includes(`<h2>${naglowek}</h2>`), naglowek);
   }

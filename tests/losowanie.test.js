@@ -129,9 +129,9 @@ test("F08-KA4: zostały 2 miejsca → losuje 2; nie zostało nic → brak zmian 
   assert.equal(komunikatLosowania(p, 0), "Wszystkie miejsca z kierunku Rzym są już w podróży albo zaznaczone.");
 });
 
-test("F08-KA5: kierunek spoza katalogu („Paryż”) → jedna lista jak dotąd, bez losowania", () => {
+test("F08-KA5: kierunek spoza katalogu („Oslo”; do F10 był to Paryż) → jedna lista jak dotąd, bez losowania", () => {
   const { stan, p } = start();
-  const paryz = { ...p, kierunek: "Paryż" };
+  const paryz = { ...p, kierunek: "Oslo" };
   assert.equal(kierunekZKatalogu(paryz), null);
   const kod = tekst(widokDodawania(stan, paryz, "", new Set()));
   assert.ok(!kod.includes("grupa-dodawania"), "bez grup");
@@ -245,7 +245,7 @@ test("F08-KA8 (DEC-28): „Włochy” → „Z kierunku: Włochy” z Rzymem i D
   assert.deepEqual([...pl["Z kierunku: Polska"]].sort(), zMiasta("Kraków").sort());
 });
 
-test("F08-KA9 (DEC-28): „Neapol, Włochy” → „W okolicy: Włochy”; „Paryż, Francja” → lista jak dotąd; F07 bez zmian", () => {
+test("F08-KA9 (DEC-28): „Neapol, Włochy” → „W okolicy: Włochy”; „Oslo, Norwegia” → lista jak dotąd; F07 bez zmian", () => {
   const { stan, p } = start();
   const q = { ...p, kierunek: "Neapol, Włochy" };
   const g = grupy(tekst(listaDodawania(stan, q, "", new Set())));
@@ -254,7 +254,7 @@ test("F08-KA9 (DEC-28): „Neapol, Włochy” → „W okolicy: Włochy”; „P
   assert.equal(opisLosowania(q), "Losuję z: Włochy · najpierw miejsca na jesień i zimę");
   assert.ok(wylosujMiejsca(q, new Set(), losowanie(0.3)).every((id) => miejsce(id).kraj === "Włochy"));
 
-  for (const kierunek of ["Paryż, Francja", "Francja", " , "]) {
+  for (const kierunek of ["Oslo, Norwegia", "Norwegia", " , "]) {
     const r = { ...p, kierunek };
     const kod = tekst(widokDodawania(stan, r, "", new Set()));
     assert.ok(!kod.includes("grupa-dodawania"), kierunek);

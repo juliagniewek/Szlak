@@ -26,7 +26,7 @@ Zmienia Punkt planu (dzień, pozycja) i tworzy punkty dla dobranych miejsc, jak 
 - F07-KA3 [test]: Punkty już przypisane do dni zostają na swoich miejscach i z tymi samymi numerami; nowe trafiają na koniec dnia; numery w dniach są od 1 bez luk, a mapa pokazuje te same numery (N3).
 - F07-KA4 [test]: Miejsca leżące blisko siebie trafiają do tego samego dnia: łańcuch „najbliższy sąsiad” na znanych współrzędnych daje oczekiwaną kolejność; punkt bez współrzędnych jest na końcu.
 - F07-KA5 [test]: „Cofnij” przywraca podróż dokładnie sprzed kliknięcia (porównanie danych) i usuwa dobrane miejsca; po innej zmianie w podróży „Cofnij” znika.
-- F07-KA6 [test]: Kierunek spoza katalogu („Paryż”): nic nie jest dobierane, punkty z „Do zaplanowania” są rozłożone, komunikat mówi o braku miejsc w katalogu. Dni pełne: podróż bez zmian i komunikat.
+- F07-KA6 [test]: Kierunek spoza katalogu („Oslo”; do F10 „Paryż”, DEC-29): nic nie jest dobierane, punkty z „Do zaplanowania” są rozłożone, komunikat mówi o braku miejsc w katalogu. Dni pełne: podróż bez zmian i komunikat.
 - F07-KA7 [test, ręcznie]: Po „Zaplanuj za mnie” i odświeżeniu strony plan jest taki sam (N5); planowanie nie wysyła żądań sieciowych (N1).
 
 ## Przypadki brzegowe i błędy

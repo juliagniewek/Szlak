@@ -132,14 +132,14 @@ test("F07-KA5: „Cofnij” przywraca podróż sprzed kliknięcia; po innej zmia
 });
 
 test("F07-KA6: kierunek spoza katalogu → tylko rozkład Twoich miejsc; dni pełne → bez zmian i komunikat", () => {
-  const paryz = zPodroza({ kierunek: "Paryż" });
+  const paryz = zPodroza({ kierunek: "Oslo" });
   const wynik = zaplanujZaMnie(paryz, ID, 3);
   assert.ok(wynik.zmieniono);
   assert.equal(wynik.dobrano, 0);
   assert.ok(wynik.brakKatalogu);
   assert.equal(podroz(wynik.stan, ID).punkty.length, 3);
   assert.equal(zDniem(wynik.stan, 1).length, 3, "3 miejsca w pierwszym dniu (najbliższe sobie)");
-  assert.match(komunikatPlanowania(podroz(paryz, ID), wynik, 3), /^W katalogu nie ma miejsc dla kierunku „Paryż”, więc rozłożono tylko Twoje miejsca\./);
+  assert.match(komunikatPlanowania(podroz(paryz, ID), wynik, 3), /^W katalogu nie ma miejsc dla kierunku „Oslo”, więc rozłożono tylko Twoje miejsca\./);
 
   // Dni pełne: Rzym rozplanowany po 3 dziennie, potem „Zaplanuj za mnie” z 1 dziennie.
   const rzym = zaplanujZaMnie(zestawTestowy(), ID, 3).stan;
@@ -149,11 +149,11 @@ test("F07-KA6: kierunek spoza katalogu → tylko rozkład Twoich miejsc; dni pe�
   assert.ok(pelne.pelne);
   assert.equal(komunikatPlanowania(podroz(rzym, ID), pelne, 1), "Dni są już pełne (najwyżej 1 dziennie). Zwiększ liczbę atrakcji dziennie.");
 
-  // Paryż bez miejsc w podróży: nic do zrobienia.
-  const pusta = zPodroza({ kierunek: "Paryż", punkty: [] });
+  // Oslo (spoza katalogu od F10) bez miejsc w podróży: nic do zrobienia.
+  const pusta = zPodroza({ kierunek: "Oslo", punkty: [] });
   const nic = zaplanujZaMnie(pusta, ID, 3);
   assert.equal(nic.zmieniono, false);
-  assert.equal(komunikatPlanowania(podroz(pusta, ID), nic, 3), "Nie ma czego rozkładać, a w katalogu nie ma miejsc dla kierunku „Paryż”.");
+  assert.equal(komunikatPlanowania(podroz(pusta, ID), nic, 3), "Nie ma czego rozkładać, a w katalogu nie ma miejsc dla kierunku „Oslo”.");
 });
 
 test("F07-KA7 / N5 / N1: po planowaniu i odświeżeniu plan jest taki sam; planowanie nie wysyła żądań", () => {

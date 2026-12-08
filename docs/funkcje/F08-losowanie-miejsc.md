@@ -24,11 +24,11 @@ Nie tworzy nowych danych. Czyta Miejsce (miasto, oznaczenia) i Podróż (kierune
 - F08-KA2 [test]: Gdy kliknę „Wylosuj 3 miejsca”, to zaznaczone są 3 różne miejsca z Rzymu, żadne z nich nie jest już w podróży, a przycisk pokazuje „Dodaj (3)”; podróż się nie zmienia, dopóki nie kliknę „Dodaj”.
 - F08-KA3 [test]: Gdy podróż zaczyna się 04.12.2026, to losowanie bierze najpierw miejsca z Rzymu oznaczone „na jesień i zimę”; gdy podróż jest w lipcu albo nie ma dat, losuje ze wszystkich miejsc z Rzymu.
 - F08-KA4 [test]: Gdy w kierunku zostały 2 miejsca do wylosowania, to losowanie zaznacza 2; gdy nie zostało żadne, nic się nie zmienia i widzę komunikat o braku miejsc.
-- F08-KA5 [test]: Gdy kierunek podróży to „Paryż” (spoza katalogu), to E8 ma jedną listę jak dotąd i nie ma przycisku losowania.
+- F08-KA5 [test]: Gdy kierunek podróży to „Oslo” (spoza katalogu; do F10 przykładem był Paryż, DEC-29), to E8 ma jedną listę jak dotąd i nie ma przycisku losowania.
 - F08-KA6 [test, ręcznie]: Losowanie i dodawanie nie wysyłają żadnych żądań sieciowych (N1); po „Dodaj (3)” i odświeżeniu strony wylosowane miejsca są w „Do zaplanowania” (N5).
 - F08-KA7 [test] (DEC-28): Gdy kierunek to „Rzym, Włochy”, to E8 ma grupy „Z kierunku: Rzym”, „W okolicy: Włochy” (tylko miejsca z Dolomitów) i „Inne miejsca”, a losowanie bierze tylko miejsca z Rzymu.
 - F08-KA8 [test] (DEC-28): Gdy kierunek to „Włochy” (albo „wlochy”), to pierwsza grupa ma nagłówek „Z kierunku: Włochy” i zawiera wszystkie miejsca z Rzymu i Dolomitów; pod przyciskiem „Losuję z: Włochy”, a losowanie bierze tylko miejsca z Włoch.
-- F08-KA9 [test] (DEC-28): Gdy kierunek to „Neapol, Włochy”, to E8 ma grupy „W okolicy: Włochy” i „Inne miejsca”, a losowanie bierze miejsca z Włoch; gdy kierunek to „Paryż, Francja”, lista jest jak dotąd, bez losowania. „Zaplanuj za mnie” (F07) dla „Włochy” i „Rzym, Włochy” działa jak dotąd (bez dobierania z katalogu).
+- F08-KA9 [test] (DEC-28): Gdy kierunek to „Neapol, Włochy”, to E8 ma grupy „W okolicy: Włochy” i „Inne miejsca”, a losowanie bierze miejsca z Włoch; gdy kierunek to „Oslo, Norwegia” (do F10: „Paryż, Francja”, DEC-29), lista jest jak dotąd, bez losowania. „Zaplanuj za mnie” (F07) dla „Włochy” i „Rzym, Włochy” działa jak dotąd (bez dobierania z katalogu).
 
 ## Przypadki brzegowe i błędy
 - Kierunek z inną wielkością liter albo bez polskich znaków („krakow”) pasuje do „Kraków”.

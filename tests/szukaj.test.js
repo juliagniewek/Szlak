@@ -43,7 +43,7 @@ test("KA3: kraj Polska i kategoria Kawiarnie → tylko „Kawiarnia z sernikiem 
   assert.match(kod, /<option value="kawiarnia" selected>Kawiarnie<\/option>/);
 });
 
-test("KA4: „xyz” → „Nic nie znaleźliśmy”, podpowiedzi i przycisk, który przywraca 41 wyników", () => {
+test("KA4: „xyz” → „Nic nie znaleźliśmy”, podpowiedzi i przycisk, który przywraca 65 wyników", () => {
   const s = zHaslem("xyz");
   assert.equal(wynikiSzukania(s).length, 0);
   const kod = tekst(widokSzukaj(s));
@@ -54,16 +54,16 @@ test("KA4: „xyz” → „Nic nie znaleźliśmy”, podpowiedzi i przycisk, kt
   // Kliknięcie przycisku: wyczysc() (app.js, akcja „wyczysc-szukanie”), także przy ustawionych filtrach.
   const zFiltrami = zmienFiltr(zmienFiltr(s, "kraj", "Polska"), "kategoria", "plaza");
   const po = wyczysc(zFiltrami);
-  assert.equal(wynikiSzukania(po).length, 41);
-  assert.match(tekst(widokSzukaj(po)), /41 miejsc<\/p>/);
-  assert.equal(policz(tekst(widokSzukaj(po)), /<article class="karta-miejsca">/g), 41);
+  assert.equal(wynikiSzukania(po).length, 65);
+  assert.match(tekst(widokSzukaj(po)), /65 miejsc<\/p>/);
+  assert.equal(policz(tekst(widokSzukaj(po)), /<article class="karta-miejsca">/g), 65);
 });
 
 test("KA5: sortowanie alfabetyczne bez hasła → pierwszy wynik „Alfama”", () => {
   const s = zmienFiltr(pustyStanSzukania(), "sortowanie", "alfabetycznie");
   const wyniki = wynikiSzukania(s);
   assert.equal(wyniki[0].nazwa, "Alfama");
-  assert.equal(wyniki.length, 41);
+  assert.equal(wyniki.length, 65);
   assert.equal(nazwyZKart(tekst(widokSzukaj(s)))[0], "Alfama");
   const nazwy = wyniki.map((m) => m.nazwa);
   assert.deepEqual(nazwy, [...nazwy].sort((a, b) => a.localeCompare(b, "pl")));
@@ -84,7 +84,7 @@ test("wielkość liter, polskie znaki i spacje na brzegach nie mają znaczenia",
   }
   assert.equal(normalizuj("Łódź KRAKÓW"), "lodz krakow");
   assert.deepEqual(slowaHasla("  punkt   widokowy "), ["punk", "widoko"]);
-  assert.deepEqual(wynikiSzukania(zHaslem("   ")).length, 41, "same spacje = brak hasła");
+  assert.deepEqual(wynikiSzukania(zHaslem("   ")).length, 65, "same spacje = brak hasła");
 });
 
 test("każde słowo musi pasować: nazwa, miasto, kraj albo kategoria", () => {

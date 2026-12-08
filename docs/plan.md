@@ -64,7 +64,7 @@ src/
   daty.js                  liczba dni, status, format „pt., 4.12”
   html.js                  szablon html`` z automatycznym zamienianiem znaków < > & " ' (tekst użytkownika nigdy jako kod)
   ikony.js                 ikony liniowe (z prototypu)
-  dane/katalog.js          41 miejsc, 5 kierunków, kategorie, zdjęcia (dane przeniesione z prototypu)
+  dane/katalog.js          65 miejsc, 8 kierunków, kategorie, zdjęcia (41 z prototypu, 24 z F10)
   dane/zestaw-testowy.js   zestaw testowy z F00
   widoki/menu.js, odkrywaj.js, miejsce.js, zapisane.js, podroze.js, formularz-podrozy.js, plan.js, dodaj-miejsca.js
   szukaj.js                (F03) dopasowanie haseł i filtry
@@ -104,6 +104,7 @@ Q1: F06 w MVP-2 (DEC-17).
 | 8 | F08 Losowanie miejsc i podpowiedzi z kierunku (MVP-2, DEC-25, DEC-28) | Średni | 0,5 wieczoru | zweryfikowana: WARNING; W1, W2 poprawione; rozszerzona 07.12.2026 (DEC-28), dopisek czeka na weryfikację |
 | 9 | F09 Prawdziwa mapa, podkład OpenStreetMap (MVP-2, DEC-26) | Wysoki | 1 wieczór | zweryfikowana: PASS z uwagami; I1, I3, I6 poprawione |
 | 10 | F07 Planowanie automatyczne „Zaplanuj za mnie” (MVP-2, DEC-27) | Wysoki | 1 wieczór | zbudowana 01.12.2026; zweryfikowana: WARNING (docs/weryfikacja/F07.md), W1 do poprawy |
+| 11 | F10 Więcej miejsc: Paryż, Praga i Wiedeń (MVP-2, DEC-29) | Średni | 0,5 wieczoru | zbudowana 08.12.2026; czeka na weryfikację |
 
 Jeśli F05 zajmie więcej niż wieczór, F03 i F06 idą do „Później” (R4, decyduje właścicielka).
 
@@ -274,7 +275,11 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 | F09 | Prawdziwa mapa (podkład OpenStreetMap) | MVP-2 | zweryfikowana: PASS z uwagami, runda 1 (docs/weryfikacja/F09.md); kryteria 7/7; I1, I3, I6 poprawione 01.12.2026 (I3 bez sprawdzenia w przeglądarce) |
 | F08 | Losowanie miejsc i podpowiedzi z kierunku | MVP-2 | zweryfikowana: WARNING, runda 1 (docs/weryfikacja/F08.md); kryteria 6/6; W1 (wariant a) i W2 poprawione 01.12.2026; rozszerzona 07.12.2026 o kraj i okolice (DEC-28, KA7–KA9), czeka na weryfikację dopisku |
 
+| F10 | Więcej miejsc: Paryż, Praga i Wiedeń | MVP-2 | zbudowana 08.12.2026 (DEC-29); czeka na weryfikację (Faza C) |
+
 ## 10. Później
+- Miejsca pobierane na żywo z Wikimedia zamiast katalogu (odrzucone w DEC-29 na teraz, 08.12.2026). Sprawdzone tego dnia: polska Wikipedia (`generator=geosearch`, `origin=*`) zwraca artykuły w okolicy, a zapytanie SPARQL do Wikidaty z `VALUES` i `wdt:P31/wdt:P279*` odsiewa nie-atrakcje (Neapol: 13 z 50). Obie usługi odpowiadają z `access-control-allow-origin: *`. Limit: 200 zapytań na minutę z przeglądarki. Nagłówek `Api-User-Agent` z adresem repozytorium. Wymaga: zmiany N1 (Wikimedia widzi szukane miejsce), CSP `connect-src`, kopii miejsc w danych użytkownika (sekcja 6) i przebudowy Odkrywaj, Szukaj, E8, F07 i F08; usługa zapytań Wikidaty v1 działa do czerwca 2027.
+- Więcej miejsc w obecnych kierunkach (do ok. 20) i nowe miasta: Florencja, Neapol (właścicielka, 08.12.2026).
 - Kolekcje, archiwum, duplikowanie, notatki (DEC-10). (F07 wróciło do MVP-2, DEC-27.)
 - F07 (DEC-28): kierunek podany jako kraj („Włochy”) albo „Rzym, Włochy” w „Zaplanuj za mnie” — dziś bez dobierania z katalogu; przy kraju trzeba by nie łączyć odległych miejsc w jednym dniu.
 - F07: pamiętanie miejsc usuniętych z podróży, żeby „Zaplanuj za mnie” ich nie dobierało ponownie (nowe pole w danych, sekcja 6 specyfikacji).
@@ -291,7 +296,9 @@ Dodatkowo w sesji F06 (26.11.2026): `src/app.js` (stan ekranu E7 `ekranPodrozy`:
 - (Zrobione w F03: `normalizuj()` przeniesiona do `src/szukaj.js`, E8 jej używa.) Do rozważenia: E8 szuka bez obcinania końcówek, E2 z obcinaniem (np. „punkt widokowy” w E8 nic nie znajduje); ujednolicenie zmieniłoby zachowanie F05, więc wymaga decyzji właścicielki.
 
 ## 11. Następny krok
-F08 rozszerzona 07.12.2026 (DEC-28, specyfikacja v1.10, zamyka I1 z weryfikacji F08): w E8 kierunek dzielony po przecinkach; pasuje miasto lub region, a gdy go nie ma — kraj z katalogu. Nowa `dopasowanieKierunku()` w `src/widoki/dodaj-miejsca.js` daje grupy „Z kierunku: Rzym” → „W okolicy: Włochy” → „Inne miejsca”, dla kraju „Z kierunku: Włochy”, dla „Neapol, Włochy” „W okolicy: Włochy”; losowanie z pierwszej grupy. `kierunekZKatalogu()` bez zmian, więc F07 działa jak dotąd. Oczekiwany wynik testu F08-KA1 zmieniony za zgodą właścicielki (nowa grupa „W okolicy: Włochy”). Testy 186/186 (KA7–KA9 i test nagłówków w tests/losowanie.test.js). Sprawdzone w przeglądarce pod 127.0.0.1 na zestawie F00 (pamięć przed i po teście pusta): „Włochy” → 16 miejsc w grupie, 2 losowania = 6 miejsc z Rzymu i Dolomitów; „Rzym, Włochy” → 9 / 7 / 25, losowanie tylko z Rzymu, po „Dodaj (3)” i odświeżeniu 6 punktów; bez błędów w konsoli. Następnie: weryfikacja dopisku F08 (Faza C), weryfikacja F07, `git push`, test z 2–3 osobami (R1).
+F10 zbudowana 08.12.2026 (DEC-29, specyfikacja v1.11): katalog ma 65 miejsc i 8 kierunków; Paryż, Praga i Wiedeń po 8 miejsc. Współrzędne i zdjęcia pobrane jednorazowo przez agenta z API polskiej Wikipedii i Commons (autor i licencja z danych pliku). Pliki w domenie publicznej i FAL zastąpione plikami CC, bo DEC-22 wymaga adresu licencji; dopisane licencje CC BY-SA 2.0 de i 2.5. Wszystkie 24 nowe miniatury 500 px odpowiadają 200. Zmienione za zgodą właścicielki: liczby katalogu w 4 plikach testów i przykład kierunku spoza katalogu („Oslo” zamiast „Paryż”) w testach F07 i F08. Testy 187/187. Sprawdzone w przeglądarce pod 127.0.0.1: 8 kierunków na Odkrywaj, liczby 65/8/8, „wieden” → 8 miejsc z wczytanymi zdjęciami, podpis Mostu Karola z odnośnikiem do CC BY-SA 2.0 de. Następnie: weryfikacja F10 (Faza C), `git push`.
+
+Wcześniej: F08 rozszerzona 07.12.2026 (DEC-28, specyfikacja v1.10, zamyka I1 z weryfikacji F08): w E8 kierunek dzielony po przecinkach; pasuje miasto lub region, a gdy go nie ma — kraj z katalogu. Nowa `dopasowanieKierunku()` w `src/widoki/dodaj-miejsca.js` daje grupy „Z kierunku: Rzym” → „W okolicy: Włochy” → „Inne miejsca”, dla kraju „Z kierunku: Włochy”, dla „Neapol, Włochy” „W okolicy: Włochy”; losowanie z pierwszej grupy. `kierunekZKatalogu()` bez zmian, więc F07 działa jak dotąd. Oczekiwany wynik testu F08-KA1 zmieniony za zgodą właścicielki (nowa grupa „W okolicy: Włochy”). Testy 186/186 (KA7–KA9 i test nagłówków w tests/losowanie.test.js). Sprawdzone w przeglądarce pod 127.0.0.1 na zestawie F00 (pamięć przed i po teście pusta): „Włochy” → 16 miejsc w grupie, 2 losowania = 6 miejsc z Rzymu i Dolomitów; „Rzym, Włochy” → 9 / 7 / 25, losowanie tylko z Rzymu, po „Dodaj (3)” i odświeżeniu 6 punktów; bez błędów w konsoli. Następnie: weryfikacja dopisku F08 (Faza C), weryfikacja F07, `git push`, test z 2–3 osobami (R1).
 
 Wcześniej: F07 zbudowana 01.12.2026 (DEC-27, specyfikacja v1.9): w E7 lista „Atrakcji dziennie” (1–6, domyślnie 3) i „Zaplanuj za mnie”. Logika w nowym `src/planowanie.js`: `kandydaciDoDoboru()` (zapisane → jesień-zima od października do marca → popularne → reszta, kolejność katalogu), `lancuchNajblizszych()` (najbliższy sąsiad, bez współrzędnych na końcu), `zaplanujZaMnie()` (punkty w dniach zostają, nowe na koniec dni), `komunikatPlanowania()`. W `src/app.js` „Cofnij” z kopią podróży w pamięci strony; znika po innej zmianie w podróży (porównanie JSON) i po wyjściu z ekranu. Testy 182/182 (nowy plik tests/planowanie.test.js). Sprawdzone w przeglądarce pod 127.0.0.1: 3 × 3 punkty, „Cofnij” przywraca 3 punkty w „Do zaplanowania”, po ↓ „Cofnij” znika, po odświeżeniu plan zostaje. Następnie: weryfikacja F07 (Faza C), polityka prywatności OSMF, `git push`, test z 2–3 osobami (R1).
 
