@@ -2,7 +2,7 @@
 Prosta aplikacja webowa dla osób, które same planują wyjazdy: zapisujesz inspirujące miejsca, zamieniasz je w podróż, rozkładasz na dni i oglądasz trasę na mapie, bez zakładania konta.
 
 ## Wypróbuj
-- Aplikacja: [uzupełnia: właścicielka po publikacji]
+- Aplikacja: https://juliagniewek.github.io/Szlak/
 - Klikalny prototyp (wzór, nie aplikacja): https://juliagniewek.github.io/Szlak/prototyp.html
 - Konta testowe: nie dotyczy, aplikacja nie ma kont. Dane zapisują się tylko w Twojej przeglądarce.
 
@@ -36,7 +36,7 @@ Osoba planująca wyjazd → zapisuje miejsca na ekranie Odkrywaj → tworzy z ni
 
 ## Co sprawdzono, a czego nie
 Sprawdzono:
-- **Testy automatyczne:** `npm test` — 186 testów, 186 przechodzi (07.12.2026). Obejmują kryteria akceptacji z kart funkcji i niezmienniki N1–N5.
+- **Testy automatyczne:** `npm test` — 189 testów, 189 przechodzi (08.12.2026). Obejmują kryteria akceptacji z kart funkcji i niezmienniki N1–N5.
 - **Weryfikacja każdej funkcji:** sprawdzał ją agent w osobnej sesji, innej niż ta, w której funkcja powstała. Porównywał funkcję z kryteriami z karty, uruchamiał testy i klikał w przeglądarce na zestawie testowym (szerokość 1024 px i 375 px). Werdykty: F09 — PASS z uwagami; F00, F01, MVP-1 (F02, F04, F05), MVP-2 (F03, F06), F07 i F08 — WARNING, czyli wszystkie kryteria spełnione, ale z ostrzeżeniami do poprawy. Raporty są w [docs/weryfikacja/](docs/weryfikacja/).
 - **Skan bezpieczeństwa (07.12.2026, PASS):** w całej historii git nie ma kluczy ani haseł. Aplikacja wysyła do sieci tylko prośby o zdjęcia z Wikimedia Commons i kafelki mapy z OpenStreetMap, a dane użytkownika zostają w przeglądarce. Tekst wpisany przez użytkownika wyświetla się jako tekst, a `?dev` nie działa na opublikowanej stronie ([docs/weryfikacja/bezpieczenstwo.md](docs/weryfikacja/bezpieczenstwo.md)).
 - **Bramka prawdziwych danych (26.11.2026):** polityki prywatności GitHuba i Wikimedia przeczytałam ja, a repozytorium i informację „O danych” sprawdził agent.
@@ -45,21 +45,23 @@ Nie sprawdzono:
 - Czy osoby testujące przejdą główną ścieżkę bez pomocy (R1). Test aplikacji z 2–3 osobami jeszcze się nie odbył; wcześniejszy test z 4 osobami dotyczył prototypu, nie aplikacji.
 - Przeglądarek innych niż oparte na Chromium (Firefox, Safari) i prawdziwego telefonu. Widok telefonu sprawdzano tylko w zwężonym oknie (375 px).
 - Nagłówka Referer, który przeglądarka wysyła do OpenStreetMap i Wikimedia. Wiadomo, jak jest ustawiony, ale nie zmierzono, co faktycznie wychodzi.
-- Dopisku do F08 z 07.12.2026 (podpowiedzi z kraju i okolic, DEC-28): czeka na weryfikację.
+- Dopisku do F08 z 07.12.2026 (podpowiedzi z kraju i okolic, DEC-28), F10 (Paryż, Praga, Wiedeń) i F11 (przeciąganie kafelków): czekają na weryfikację w osobnej sesji. Przeciąganie palcem sprawdzono tylko w emulacji, nie na prawdziwym telefonie.
 - Polityki prywatności OpenStreetMap (F09): do przeczytania przeze mnie przed udostępnieniem linku.
 - Otwarte ostrzeżenie W1 z F07: drugie kliknięcie „Zaplanuj za mnie” usuwa przycisk „Cofnij”. Jeszcze niepoprawione.
 
 ## Co zrobił agent, a co ja
 Ja (właścicielka projektu):
 - przygotowałam materiały wejściowe: brief, klikalny prototyp, opis wyglądu (design.md) i test prototypu z 4 osobami wraz z wnioskami;
-- podejmowałam decyzje produktowe: zakres MVP, odpowiedzi na pytania agenta, decyzje DEC-13–DEC-28 (m.in. nowy wygląd, prawdziwa mapa, „Zaplanuj za mnie”) i sposób naprawy ostrzeżeń po weryfikacji;
+- podejmowałam decyzje produktowe: zakres MVP, odpowiedzi na pytania agenta, decyzje DEC-13–DEC-30 (m.in. nowy wygląd, prawdziwa mapa, „Zaplanuj za mnie”, przeciąganie kafelków zamiast listy „Przenieś do…”) i sposób naprawy ostrzeżeń po weryfikacji;
+- zdecydowałam, że aplikacja zostaje bez logowania (07.12.2026), i odłożyłam pobieranie miejsc z API Wikipedii na później: zamiast przebudowy na kilka wieczorów wybrałam 3 nowe miasta w katalogu (DEC-29);
 - zatwierdzałam każdą zmianę specyfikacji i każdą zmianę oczekiwanego wyniku testu;
 - przeczytałam polityki prywatności GitHuba i Wikimedia (bramka prawdziwych danych);
 - wysyłam kod na GitHub (`git push`), czyli decyduję o publikacji strony.
 
 Agent (Claude Code):
 - spisał specyfikację, karty funkcji i plan techniczny na podstawie moich materiałów i odpowiedzi;
-- napisał cały kod aplikacji (F00–F09), testy i lokalny serwer (`npm start`);
+- napisał cały kod aplikacji (F00–F11), testy i lokalny serwer (`npm start`);
+- sprawdził API Wikipedii i Wikidaty próbnymi zapytaniami i dobrał zdjęcia z Commons z autorem i licencją dla nowych miejsc;
 - weryfikował każdą funkcję w osobnej sesji, poprawiał ostrzeżenia po moich decyzjach i zrobił skan bezpieczeństwa;
 - prowadził dokumentację: README, docs/plan.md, raporty weryfikacji, plan publikacji i wnioski w .trail/learnings/;
 - robił commity w lokalnym repozytorium.
@@ -74,7 +76,13 @@ Czego agent nie robił: nie wysyłał kodu na GitHub, nie zaglądał do moich da
 - Publikacja: plan i stan w [docs/publikacja.md](docs/publikacja.md)
 
 ## Jak uruchomić lokalnie
-Potrzebne: [Node.js](https://nodejs.org) w wersji 22 lub nowszej (bez instalowania dodatkowych pakietów) i git.
+Potrzebne: [Node.js](https://nodejs.org) w wersji 22 lub nowszej (sprawdzone na 26.13.1; bez instalowania dodatkowych pakietów) i git.
+
+- **Budowanie:** brak — to statyczne pliki HTML, CSS i JavaScript (moduły ES), bez Vite i Next.js. `npm start` uruchamia tylko mały serwer plików (`scripts/serwer.mjs`).
+- **Port:** 8000 (adres `http://localhost:8000`).
+- **Zmienne środowiskowe:** brak. Aplikacja nie używa kluczy ani pliku `.env`.
+- **Baza danych (Supabase itp.):** brak. Dane użytkownika zapisują się w przeglądarce (`localStorage`, klucz `szlak.app.dane`).
+- **Ustawienia spoza repozytorium:** tylko GitHub Pages. W repozytorium `Szlak` → Settings → Pages: „Deploy from a branch”, gałąź `main`, folder `/ (root)`. Każdy `git push` na `main` publikuje stronę po 1–2 minutach. Plik `.nojekyll` jest w repozytorium.
 
 1. Pobierz repozytorium i wejdź do jego folderu:
    ```
