@@ -199,24 +199,61 @@ export function przypiszDoDnia(stan, idPodrozy, idMiejsca, dzien) {
 }
 
 /**
- * ↑ (kierunek -1) albo ↓ (kierunek 1) w dniu (F05-KA2): punkt zamienia się miejscem z sąsiednim
- * numerowanym punktem tego dnia. „Miejsce niedostępne” nie ma strzałek i zostaje na swoim miejscu.
- * Pierwszy punkt w górę i ostatni w dół: bez zmian. Zwraca { stan, zmieniono }.
+ * Wstawia punkt do dnia `dzien` (0 = „Do zaplanowania”) przed punktem `przed` (id miejsca) albo na koniec dnia.
+ * Pozycja w dniu wynika z kolejności w tablicy punktów, więc wstawienie przed sąsiadem albo za ostatnim punktem dnia
+ * daje właściwą kolejność. Bez zmian (null), gdy kolejność i dzień zostałyby takie same.
+ */
+function wstaw(punkty, pk, dzien, przed, dni) {
+  const bez = punkty.filter((x) => x !== pk);
+  const nowy = { ...pk, dzien };
+  let i = przed ? bez.findIndex((x) => x.miejsce === przed && dzienPunktu(x, dni) === dzien) : -1;
+  if (i < 0) {
+    const ostatni = bez.reduce((k, x, j) => (dzienPunktu(x, dni) === dzien ? j : k), -1);
+    i = ostatni < 0 ? bez.length : ostatni + 1;
+  }
+  const wynik = [...bez.slice(0, i), nowy, ...bez.slice(i)];
+  const ten = wynik.every((x, j) => x.miejsce === punkty[j].miejsce) && dzienPunktu(pk, dni) === dzien;
+  return ten ? null : wynik;
+}
+
+/**
+ * Przeciągnięcie kafelka (F11, DEC-30): punkt trafia do dnia `dzien` (0 = „Do zaplanowania”) przed punktem `przed`
+ * albo na koniec dnia, gdy `przed` jest puste. Dzień spoza 0..liczba dni, „Miejsce niedostępne” albo upuszczenie
+ * w tym samym miejscu: bez zmian. Zwraca { stan, zmieniono }.
+ */
+export function wstawDoDnia(stan, idPodrozy, idMiejsca, dzien, przed = null) {
+  return zmienPunkty(stan, idPodrozy, (punkty, dni) => {
+    const pk = punkty.find((x) => x.miejsce === idMiejsca);
+    if (!pk || !miejsce(idMiejsca) || !Number.isInteger(dzien) || dzien < 0 || dzien > dni || przed === idMiejsca) return null;
+    return wstaw(punkty, pk, dzien, przed, dni);
+  });
+}
+
+/**
+ * ↑ (kierunek -1) albo ↓ (kierunek 1), F05-KA2 zmienione przez DEC-30 (F11): w dniu punkt zamienia się miejscem
+ * z sąsiednim numerowanym punktem. Na brzegu dnia przechodzi do sąsiedniego dnia: ↑ z pierwszego miejsca na koniec
+ * poprzedniego dnia (z dnia 1 do „Do zaplanowania”), ↓ z ostatniego na początek następnego dnia. W „Do zaplanowania”
+ * ↓ wstawia punkt na początek dnia 1, a ↑ nic nie robi. Ostatni punkt ostatniego dnia w dół: bez zmian.
+ * „Miejsce niedostępne” nie ma strzałek i zostaje na swoim miejscu. Zwraca { stan, zmieniono }.
  */
 export function przesun(stan, idPodrozy, idMiejsca, kierunek) {
   return zmienPunkty(stan, idPodrozy, (punkty, dni) => {
-    const i = punkty.findIndex((x) => x.miejsce === idMiejsca);
-    if (i < 0 || (kierunek !== -1 && kierunek !== 1)) return null;
-    const dzien = dzienPunktu(punkty[i], dni);
-    if (dzien === 0 || !miejsce(idMiejsca)) return null;
-    let j = i + kierunek;
-    while (j >= 0 && j < punkty.length && !(dzienPunktu(punkty[j], dni) === dzien && miejsce(punkty[j].miejsce))) {
-      j += kierunek;
+    const pk = punkty.find((x) => x.miejsce === idMiejsca);
+    if (!pk || (kierunek !== -1 && kierunek !== 1) || !miejsce(idMiejsca)) return null;
+    const dzien = dzienPunktu(pk, dni);
+    const wDniu = (d) => punkty.filter((x) => dzienPunktu(x, dni) === d && miejsce(x.miejsce));
+    if (dzien === 0) return kierunek === 1 && dni >= 1 ? wstaw(punkty, pk, 1, wDniu(1)[0]?.miejsce ?? null, dni) : null;
+    const lista = wDniu(dzien);
+    const sasiad = lista[lista.indexOf(pk) + kierunek];
+    if (sasiad) {
+      const nowe = [...punkty];
+      const i = punkty.indexOf(pk), j = punkty.indexOf(sasiad);
+      [nowe[i], nowe[j]] = [nowe[j], nowe[i]];
+      return nowe;
     }
-    if (j < 0 || j >= punkty.length) return null;
-    const nowe = [...punkty];
-    [nowe[i], nowe[j]] = [nowe[j], nowe[i]];
-    return nowe;
+    if (kierunek === -1) return wstaw(punkty, pk, dzien - 1, null, dni);
+    if (dzien === dni) return null;
+    return wstaw(punkty, pk, dzien + 1, wDniu(dzien + 1)[0]?.miejsce ?? null, dni);
   });
 }
 

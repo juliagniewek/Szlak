@@ -617,14 +617,29 @@ body:has(.okno[open]) { overflow: hidden; }
 .punkt-nazwa { font-weight: 600; }
 .niedostepny .punkt-nazwa { font-weight: 400; color: var(--muted); font-style: italic; }
 .punkt-akcje { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
-.punkt-akcje select {
-  min-height: 44px;
-  max-width: 220px;
-  padding: 6px 10px;
-  border: 1px solid var(--taupe);
-  border-radius: 10px;
+/* Kafelki do przeciągania (F11, DEC-30): myszą chwyta się cały kafelek, palcem uchwyt ⠿ (44 px wysokości). */
+.kafelek-punktu {
+  grid-template-columns: 28px 34px minmax(0, 1fr);
+  margin: 0 0 8px;
+  padding: 8px 10px 8px 4px;
+  border: 1px solid var(--sand);
+  border-radius: 14px;
   background: var(--paper);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
+.kafelek-punktu:first-child { border-top: 1px solid var(--sand); }
+.kafelek-punktu .punkt-akcje { grid-column: 3; }
+.uchwyt {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px; color: var(--muted); font-size: 1.25rem; line-height: 1;
+  touch-action: none; cursor: grab;
+}
+.przeciagany { position: relative; z-index: 5; opacity: 0.9; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); pointer-events: none; cursor: grabbing; }
+body.przeciaganie, body.przeciaganie * { cursor: grabbing; }
+.cel-upuszczenia { outline: 3px dashed var(--sage); outline-offset: 2px; }
+.wstaw-przed { box-shadow: 0 -4px 0 var(--sage); }
 
 /* Numer w kolorze dnia: biały, pogrubiony, 19,2 px, czyli „duży tekst” w WCAG AA (od 18,66 px pogrubionego),
    dla którego wystarcza kontrast 3:1. Najjaśniejszy kolor dnia (#A86A12) ma z białym 4,4:1. */

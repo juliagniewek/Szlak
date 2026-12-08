@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { wczytaj, zatwierdz, atrapaPamieci, KOMUNIKATY } from "../src/magazyn.js";
 import {
-  przypiszDoDnia, przeniesDoDnia, przesun, usunPunkt, dodajPunkty, planDnia, podroz, czyZapisane, przelaczZapis
+  przypiszDoDnia, przeniesDoDnia, wstawDoDnia, przesun, usunPunkt, dodajPunkty, planDnia, podroz, czyZapisane, przelaczZapis
 } from "../src/stan.js";
 import { dataDnia, nazwaDnia } from "../src/daty.js";
 import { widokPodrozy, komunikatUsunieciaPunktu, komunikatDodaniaMiejsc } from "../src/widoki/plan.js";
@@ -76,12 +76,14 @@ test("E7: nagłówek, „Do zaplanowania” z licznikiem i karty dni „Dzień 1
     assert.ok(sekcja(kod, n).includes("0 miejsc"), `liczba miejsc w dniu ${n}`);
   }
   assert.doesNotMatch(kod, /tytul-dnia-4/);
-  // Punkt w „Do zaplanowania”: nazwa, kategoria, miasto, „Przypisz do dnia…”, ×.
+  // Punkt w „Do zaplanowania”: kafelek z nazwą, kategorią i miastem, ↓ do dnia 1, × (F11, DEC-30: bez listy).
   const pk = punktW(kod, 0, PANTEON);
   assert.match(pk, /Panteon/);
   assert.match(pk, /Kultura · Rzym/);
-  assert.match(pk, /<option value="">Przypisz do dnia…<\/option>/);
-  assert.match(pk, /<option value="1">Dzień 1 · pt\., 4\.12<\/option>/);
+  assert.match(pk, /data-przeciagnij="rzym-panteon"/);
+  assert.match(pk, /class="uchwyt" aria-hidden="true"/);
+  assert.match(pk, /data-akcja="przesun-nizej"[^>]*aria-label="Przesuń do dnia 1: Panteon"/);
+  assert.doesNotMatch(pk, /<select/);
   assert.match(pk, /data-akcja="usun-punkt"[^>]*aria-label="Usuń z podróży: Panteon"/);
 });
 
@@ -115,7 +117,7 @@ test("KA1: „Przypisz do dnia” → „Dzień 1” przy Panteonie: numer 1 w d
   assert.ok(sekcja(kod, 1).includes("1 miejsce"));
 });
 
-test("KA2: Koloseum (1), Panteon (2), ↓ przy Koloseum → Panteon 1, Koloseum 2; ↑ przy pierwszym nieaktywne", () => {
+test("KA2: Koloseum (1), Panteon (2), ↓ przy Koloseum → Panteon 1, Koloseum 2; na brzegu dnia strzałki przechodzą do sąsiedniego dnia (DEC-30)", () => {
   const { pamiec, trwaly } = start();
   let { stan } = start();
   stan = przypiszDoDnia(stan, ID, KOLOSEUM, 1).stan;
@@ -127,14 +129,14 @@ test("KA2: Koloseum (1), Panteon (2), ↓ przy Koloseum → Panteon 1, Koloseum 
   assert.deepEqual(dzien(wynik.stan, 1), [["Panteon", 1], ["Koloseum", 2]]);
 
   const kod = tekst(widokPodrozy(podroz(wynik.stan, ID), DZIS));
-  assert.match(punktW(kod, 1, PANTEON), /data-akcja="przesun-wyzej"[^>]*aria-label="Przesuń wyżej: Panteon" disabled>/);
-  assert.doesNotMatch(punktW(kod, 1, PANTEON), /aria-label="Przesuń niżej: Panteon" disabled/);
-  assert.match(punktW(kod, 1, KOLOSEUM), /aria-label="Przesuń niżej: Koloseum" disabled>/);
-  assert.doesNotMatch(punktW(kod, 1, KOLOSEUM), /aria-label="Przesuń wyżej: Koloseum" disabled/);
+  // DEC-30 (F11): na brzegu dnia strzałki przechodzą do sąsiedniego dnia, więc nie są nieaktywne.
+  assert.match(punktW(kod, 1, PANTEON), /aria-label="Przesuń wyżej: Panteon" title="Do zaplanowania">/);
+  assert.match(punktW(kod, 1, KOLOSEUM), /aria-label="Przesuń niżej: Koloseum" title="Na początek dnia 2">/);
+  assert.doesNotMatch(kod, /disabled>↑/);
 
-  // ↑ przy pierwszym i ↓ przy ostatnim nic nie zmieniają.
-  assert.equal(przesun(wynik.stan, ID, PANTEON, -1).zmieniono, false);
-  assert.equal(przesun(wynik.stan, ID, KOLOSEUM, 1).zmieniono, false);
+  // ↑ przy pierwszym w dniu 1 → „Do zaplanowania”; ↓ przy ostatnim → na początek dnia 2.
+  assert.deepEqual(dzien(przesun(wynik.stan, ID, PANTEON, -1).stan, 0), [["Fontanna di Trevi", null], ["Panteon", null]]);
+  assert.deepEqual(dzien(przesun(wynik.stan, ID, KOLOSEUM, 1).stan, 2), [["Koloseum", 1]]);
 });
 
 test("KA3: punkt 1 z dnia 1 do dnia 2 → na koniec dnia 2, numeracja w obu dniach od 1 bez luk", () => {
@@ -150,13 +152,10 @@ test("KA3: punkt 1 z dnia 1 do dnia 2 → na koniec dnia 2, numeracja w obu dnia
   assert.deepEqual(dzien(wynik.stan, 2), [["Fontanna di Trevi", 1], ["Koloseum", 2]]);
 
   const kod = tekst(widokPodrozy(podroz(wynik.stan, ID), DZIS));
-  // „Przenieś do…”: inne dni i „Do zaplanowania”, bez bieżącego dnia.
+  // F11 (DEC-30): bez listy „Przenieś do…”; kafelek można przeciągnąć, a ↑ ↓ przechodzą między dniami.
   const lista = punktW(kod, 2, KOLOSEUM);
-  assert.match(lista, /<option value="">Przenieś do…<\/option>/);
-  assert.match(lista, /<option value="1">Dzień 1 · pt\., 4\.12<\/option>/);
-  assert.match(lista, /<option value="3">Dzień 3 · niedz\., 6\.12<\/option>/);
-  assert.doesNotMatch(lista, /<option value="2">/);
-  assert.match(lista, /<option value="0">Do zaplanowania<\/option>/);
+  assert.doesNotMatch(lista, /<select|Przenieś do…/);
+  assert.match(lista, /data-przeciagnij="rzym-koloseum"/);
 
   // Z dnia do „Do zaplanowania”: na koniec listy, bez numeru; w dniu 2 zostaje numer 1.
   const doListy = przeniesDoDnia(wynik.stan, ID, TREVI, 0).stan;
@@ -262,10 +261,11 @@ test("brzegowe: szybkie podwójne ↓ przesuwa o jedną albo dwie pozycje, punkt
   for (const id of [KOLOSEUM, PANTEON, TREVI]) stan = przypiszDoDnia(stan, ID, id, 1).stan;
   const raz = przesun(stan, ID, KOLOSEUM, 1).stan;
   const dwa = przesun(raz, ID, KOLOSEUM, 1).stan;
-  const trzy = przesun(dwa, ID, KOLOSEUM, 1).stan; // już ostatni: bez zmian
+  const trzy = przesun(dwa, ID, KOLOSEUM, 1).stan; // ostatni w dniu 1: na początek dnia 2 (DEC-30)
   assert.deepEqual(dzien(raz, 1), [["Panteon", 1], ["Koloseum", 2], ["Fontanna di Trevi", 3]]);
   assert.deepEqual(dzien(dwa, 1), [["Panteon", 1], ["Fontanna di Trevi", 2], ["Koloseum", 3]]);
-  assert.equal(trzy, dwa);
+  assert.deepEqual(dzien(trzy, 1), [["Panteon", 1], ["Fontanna di Trevi", 2]]);
+  assert.deepEqual(dzien(trzy, 2), [["Koloseum", 1]]);
 
   // Dowolna seria operacji: zawsze te same miejsca, każde raz, numeracja od 1 bez luk.
   let losowa = 7;
@@ -310,7 +310,7 @@ test("brzegowe: dzień spoza podróży nie jest przyjmowany; podróż 1-dniowa m
 
   const jeden = { ...podroz(stan, ID), start: null, koniec: null, dniSzkicu: 1 };
   const kod = tekst(widokPodrozy(jeden, DZIS));
-  assert.equal((punktW(kod, 0, PANTEON).match(/<option value="\d+">/g) ?? []).length, 1);
+  assert.match(punktW(kod, 0, PANTEON), /aria-label="Przesuń do dnia 1: Panteon"/);
 });
 
 test("stany puste: „Wszystkie miejsca są przypisane do dni.” i „Brak punktów…” w dniu", () => {
@@ -319,7 +319,7 @@ test("stany puste: „Wszystkie miejsca są przypisane do dni.” i „Brak punk
   const kod = tekst(widokPodrozy(podroz(stan, ID), DZIS));
   assert.match(sekcja(kod, 0), /Wszystkie miejsca są przypisane do dni\./);
   assert.match(sekcja(kod, 0), /Do zaplanowania <span class="znacznik">0<\/span>/);
-  assert.match(sekcja(kod, 2), /Brak punktów\. Przypisz miejsca z listy „Do zaplanowania”\./);
+  assert.match(sekcja(kod, 2), /Brak punktów\. Przeciągnij tu kafelek z „Do zaplanowania” albo użyj strzałek ↑ ↓\./);
   assert.doesNotMatch(sekcja(kod, 1), /Brak punktów/);
   // Podróż bez żadnych miejsc: zachęta do „+ Dodaj miejsca” zamiast „wszystkie są przypisane”.
   const pusta = tekst(widokPodrozy({ ...podroz(stan, ID), punkty: [] }, DZIS));
@@ -344,7 +344,7 @@ test("plan 5.4: „Miejsce niedostępne” bez numeru i strzałek, tylko ×; num
   assert.match(niedostepny, /data-akcja="usun-punkt"/);
   assert.doesNotMatch(niedostepny, /przesun|przenies|class="numer">/);
   assert.doesNotMatch(punktW(kod, 0, "tez-nie-ma"), /Przypisz do dnia/);
-  assert.match(punktW(kod, 1, PANTEON), /aria-label="Przesuń niżej: Panteon" disabled/);
+  assert.match(punktW(kod, 1, PANTEON), /aria-label="Przesuń niżej: Panteon" title="Na początek dnia 2">/);
 
   const s = { ...stan, podroze: [p] };
   const zamiana = przesun(s, ID, KOLOSEUM, 1).stan;
@@ -427,4 +427,40 @@ test("wygląd: numer w kolorze dnia to duży pogrubiony tekst z kontrastem co na
 test("index.html ma okno <dialog> na E8", () => {
   const strona = fs.readFileSync(path.join(KATALOG, "index.html"), "utf8");
   assert.match(strona, /<dialog id="okno-dodawania" class="okno" aria-labelledby="dodawanie-tytul"><\/dialog>/);
+});
+
+test("F11 (DEC-30): przeciągnięcie wstawia punkt przed wskazany punkt albo na koniec dnia; numery jak w planie (N3)", () => {
+  let { stan } = start();
+  for (const id of [KOLOSEUM, PANTEON]) stan = przypiszDoDnia(stan, ID, id, 1).stan;
+  stan = przypiszDoDnia(stan, ID, TREVI, 2).stan;
+  // Trevi z dnia 2 przed Koloseum w dniu 1.
+  const a = wstawDoDnia(stan, ID, TREVI, 1, KOLOSEUM);
+  assert.equal(a.zmieniono, true);
+  assert.deepEqual(dzien(a.stan, 1), [["Fontanna di Trevi", 1], ["Koloseum", 2], ["Panteon", 3]]);
+  assert.deepEqual(dzien(a.stan, 2), []);
+  // Koloseum na koniec dnia 1 (bez punktu „przed”), potem do „Do zaplanowania”.
+  const b = wstawDoDnia(a.stan, ID, KOLOSEUM, 1, null);
+  assert.deepEqual(dzien(b.stan, 1), [["Fontanna di Trevi", 1], ["Panteon", 2], ["Koloseum", 3]]);
+  assert.deepEqual(dzien(wstawDoDnia(b.stan, ID, KOLOSEUM, 0).stan, 0).map((x) => x[0]), ["Koloseum"]);
+  // Upuszczenie w tym samym miejscu, na sobie, w dniu spoza podróży albo miejsca spoza podróży: bez zmian.
+  assert.equal(wstawDoDnia(b.stan, ID, KOLOSEUM, 1, null).zmieniono, false);
+  assert.equal(wstawDoDnia(b.stan, ID, PANTEON, 1, PANTEON).zmieniono, false);
+  assert.equal(wstawDoDnia(b.stan, ID, PANTEON, 4).zmieniono, false);
+  assert.equal(wstawDoDnia(b.stan, ID, "rzym-forum", 1).zmieniono, false);
+  // Liczba punktów się nie zmienia (bez gubienia i dublowania).
+  assert.equal(podroz(b.stan, ID).punkty.length, podroz(stan, ID).punkty.length);
+});
+
+test("F11 (DEC-30): ↓ z „Do zaplanowania” na początek dnia 1; ↑ z pierwszego w dniu 2 na koniec dnia 1; ↓ ostatniego w ostatnim dniu nieaktywne", () => {
+  let { stan } = start();
+  stan = przypiszDoDnia(stan, ID, KOLOSEUM, 1).stan;
+  stan = przypiszDoDnia(stan, ID, TREVI, 2).stan;
+  const a = przesun(stan, ID, PANTEON, 1).stan; // Panteon był w „Do zaplanowania”
+  assert.deepEqual(dzien(a, 1), [["Panteon", 1], ["Koloseum", 2]]);
+  assert.equal(przesun(a, ID, KOLOSEUM, -1).zmieniono, true);
+  const b = przesun(a, ID, TREVI, -1).stan;
+  assert.deepEqual(dzien(b, 1), [["Panteon", 1], ["Koloseum", 2], ["Fontanna di Trevi", 3]]);
+  const c = przypiszDoDnia(b, ID, TREVI, 3).stan;
+  assert.equal(przesun(c, ID, TREVI, 1).zmieniono, false);
+  assert.match(punktW(tekst(widokPodrozy(podroz(c, ID), DZIS)), 3, TREVI), /aria-label="Przesuń niżej: Fontanna di Trevi" disabled>/);
 });

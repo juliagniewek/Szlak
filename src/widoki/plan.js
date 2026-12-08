@@ -28,28 +28,30 @@ function przyciskUsun(id, nazwa) {
     aria-label="Usuń z podróży: ${nazwa}" title="Usuń z podróży">×</button>`;
 }
 
-/** Punkt w „Do zaplanowania”: nazwa, kategoria, miasto, „Przypisz do dnia…”, ×. */
+/** Uchwyt kafelka do przeciągania palcem (F11, DEC-30); myszą można chwycić cały kafelek. Klawiatura używa ↑ i ↓. */
+const uchwyt = () => html`<span class="uchwyt" aria-hidden="true" title="Przeciągnij">⠿</span>`;
+
+/** Punkt w „Do zaplanowania”: kafelek z nazwą, kategorią i miastem, ↓ (na początek dnia 1), ×. */
 function punktDoZaplanowania(p, { punkt, miejsce: m }, dni) {
   const nazwa = nazwaPunktu(m);
   return html`
-    <li class="punkt${m ? "" : " niedostepny"}">
+    <li class="punkt${m ? " kafelek-punktu" : " niedostepny"}"${m ? html` data-przeciagnij="${punkt.miejsce}"` : ""}>
+      ${m ? uchwyt() : ""}
       <span class="numer pusty" aria-hidden="true"></span>
       <div class="punkt-tresc">
         <p class="punkt-nazwa">${nazwa}</p>
         ${m ? html`<p class="maly muted">${KATEGORIE[m.kategoria].etykieta} · ${m.miasto}</p>` : ""}
       </div>
       <div class="punkt-akcje">
-        ${m ? html`
-          <select data-zmiana="przypisz" data-id="${punkt.miejsce}" aria-label="Przypisz do dnia: ${nazwa}">
-            <option value="">Przypisz do dnia…</option>
-            ${dni.map((n) => html`<option value="${n}">${nazwaDnia(p, n)}</option>`)}
-          </select>` : ""}
+        ${m && dni.length ? html`
+          <button type="button" class="przycisk-ikona" data-akcja="przesun-nizej" data-id="${punkt.miejsce}"
+            aria-label="Przesuń do dnia 1: ${nazwa}" title="Do dnia 1">↓</button>` : ""}
         ${przyciskUsun(punkt.miejsce, nazwa)}
       </div>
     </li>`;
 }
 
-/** Punkt w dniu: numer w kolorze dnia, nazwa, kategoria, ↑, ↓, „Przenieś do…”, ×. */
+/** Punkt w dniu: kafelek z numerem w kolorze dnia, nazwą, kategorią, ↑, ↓ (na brzegu dnia do sąsiedniego dnia, DEC-30), ×. */
 function punktDnia(p, { punkt, miejsce: m, numer }, dzien, ostatni, dni) {
   const nazwa = nazwaPunktu(m);
   if (!m) {
@@ -62,7 +64,8 @@ function punktDnia(p, { punkt, miejsce: m, numer }, dzien, ostatni, dni) {
       </li>`;
   }
   return html`
-    <li class="punkt">
+    <li class="punkt kafelek-punktu" data-przeciagnij="${punkt.miejsce}">
+      ${uchwyt()}
       <span class="numer"><span class="sr">Punkt </span>${numer}</span>
       <div class="punkt-tresc">
         <p class="punkt-nazwa">${nazwa}</p>
@@ -70,14 +73,10 @@ function punktDnia(p, { punkt, miejsce: m, numer }, dzien, ostatni, dni) {
       </div>
       <div class="punkt-akcje">
         <button type="button" class="przycisk-ikona" data-akcja="przesun-wyzej" data-id="${punkt.miejsce}"
-          aria-label="Przesuń wyżej: ${nazwa}"${numer === 1 ? html` disabled` : ""}>↑</button>
+          aria-label="Przesuń wyżej: ${nazwa}"${numer === 1 ? html` title="${dzien === 1 ? "Do zaplanowania" : `Na koniec dnia ${dzien - 1}`}"` : ""}>↑</button>
         <button type="button" class="przycisk-ikona" data-akcja="przesun-nizej" data-id="${punkt.miejsce}"
-          aria-label="Przesuń niżej: ${nazwa}"${numer === ostatni ? html` disabled` : ""}>↓</button>
-        <select data-zmiana="przenies" data-id="${punkt.miejsce}" aria-label="Przenieś do innego dnia: ${nazwa}">
-          <option value="">Przenieś do…</option>
-          ${dni.filter((n) => n !== dzien).map((n) => html`<option value="${n}">${nazwaDnia(p, n)}</option>`)}
-          <option value="0">Do zaplanowania</option>
-        </select>
+          aria-label="Przesuń niżej: ${nazwa}"${numer === ostatni
+            ? (dzien === dni.length ? html` disabled` : html` title="Na początek dnia ${dzien + 1}"`) : ""}>↓</button>
         ${przyciskUsun(punkt.miejsce, nazwa)}
       </div>
     </li>`;
@@ -272,7 +271,7 @@ export function widokPodrozy(p, dzis, ekran = EKRAN_PODROZY) {
     </div>
     <div class="podroz-uklad" data-panel="${panel}" data-podroz="${p.id}">
     <div class="plan">
-      <section class="karta-planu do-zaplanowania" aria-labelledby="tytul-dnia-0">
+      <section class="karta-planu do-zaplanowania" data-dzien="0" aria-labelledby="tytul-dnia-0">
         <div class="naglowek-dnia">
           <h2 id="tytul-dnia-0" tabindex="-1">Do zaplanowania <span class="znacznik">${doZaplanowania.length}</span></h2>
         </div>
@@ -286,14 +285,14 @@ export function widokPodrozy(p, dzis, ekran = EKRAN_PODROZY) {
         const punkty = planDnia(p, n);
         const ostatni = punkty.reduce((maks, x) => Math.max(maks, x.numer ?? 0), 0);
         return html`
-          <section class="karta-planu dzien" style="${kolorDnia(n)}" aria-labelledby="tytul-dnia-${n}">
+          <section class="karta-planu dzien" data-dzien="${n}" style="${kolorDnia(n)}" aria-labelledby="tytul-dnia-${n}">
             <div class="naglowek-dnia">
               <h2 id="tytul-dnia-${n}" tabindex="-1">${nazwaDnia(p, n)}</h2>
               <span class="maly muted">${tekstMiejsc(punkty.length)}</span>
             </div>
             ${punkty.length
               ? html`<ol class="punkty">${punkty.map((x) => punktDnia(p, x, n, ostatni, dni))}</ol>`
-              : html`<p class="maly muted">Brak punktów. Przypisz miejsca z listy „Do zaplanowania”.</p>`}
+              : html`<p class="maly muted">Brak punktów. Przeciągnij tu kafelek z „Do zaplanowania” albo użyj strzałek ↑ ↓.</p>`}
           </section>`;
       })}
     </div>

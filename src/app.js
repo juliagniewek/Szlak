@@ -8,7 +8,7 @@ import { miejsce } from "./dane/katalog.js";
 import {
   przelaczZapis, czyZapisane, liczbaZapisanych, wPodrozy, zapisaneMiejsca,
   podroz, podrozeOdNajnowszej, podrozeZMiejscem, nowyIdPodrozy, utworzPodroz, edytujPodroz, usunPodroz, dodajDoPodrozy,
-  przypiszDoDnia, przeniesDoDnia, przesun, usunPunkt, dodajPunkty
+  wstawDoDnia, przesun, usunPunkt, dodajPunkty
 } from "./stan.js";
 import { walidujPodroz } from "./walidacja.js";
 import { dzisiaj } from "./daty.js";
@@ -457,22 +457,78 @@ function przesunPunkt(cel, kierunek) {
   const [ta, druga] = kierunek < 0 ? ["przesun-wyzej", "przesun-nizej"] : ["przesun-nizej", "przesun-wyzej"];
   zmienPlan(przesun(stan, podrozPlanu(cel), id, kierunek), () =>
     document.querySelector(`${wPlanie("data-akcja", ta, id)}:not(:disabled)`)
-      ?? document.querySelector(`${wPlanie("data-akcja", druga, id)}:not(:disabled)`)
-      ?? document.querySelector(wPlanie("data-zmiana", "przenies", id)));
+      ?? document.querySelector(`${wPlanie("data-akcja", druga, id)}:not(:disabled)`));
 }
 
-/** „Przypisz do dnia…” i „Przenieś do…”: fokus idzie za punktem do jego nowego miejsca w planie. */
-function zmienDzien(cel) {
-  if (cel.value === "") return;
-  const id = cel.dataset.id;
-  const dzien = Number(cel.value);
-  const operacja = cel.dataset.zmiana === "przypisz" ? przypiszDoDnia : przeniesDoDnia;
-  const zrodlo = cel.dataset.zmiana;
-  zmienPlan(operacja(stan, podrozPlanu(cel), id, dzien), (udalo) => {
-    const lista = udalo ? (dzien === 0 ? "przypisz" : "przenies") : zrodlo;
-    return document.querySelector(wPlanie("data-zmiana", lista, id));
-  });
+// ---------- Przeciąganie kafelków planu (F11, DEC-30) ----------
+// Pointer Events działają tak samo dla myszy, palca i rysika, bez biblioteki (DEC-10). Myszą można chwycić cały
+// kafelek, palcem tylko uchwyt ⠿ (reszta kafelka przewija stronę). Klawiatura używa ↑ i ↓ (przesunPunkt).
+
+let przeciaganie = null;
+
+/** Gdzie upuścić: dzień z `data-dzien` pod kursorem i punkt, przed którym wstawić (null = koniec dnia). */
+function celUpuszczenia(x, y) {
+  const sekcja = document.elementFromPoint(x, y)?.closest("#widok section[data-dzien]");
+  if (!sekcja) return null;
+  const kafelki = [...sekcja.querySelectorAll("li[data-przeciagnij]")].filter((li) => li !== przeciaganie.li);
+  const przed = kafelki.find((li) => { const r = li.getBoundingClientRect(); return y < r.top + r.height / 2; });
+  return { sekcja, dzien: Number(sekcja.dataset.dzien), przed: przed ?? null };
 }
+
+function oznaczCel(cel) {
+  document.querySelectorAll("#widok .cel-upuszczenia, #widok .wstaw-przed").forEach((el) => el.classList.remove("cel-upuszczenia", "wstaw-przed"));
+  if (!cel) return;
+  cel.sekcja.classList.add("cel-upuszczenia");
+  cel.przed?.classList.add("wstaw-przed");
+}
+
+function zakonczPrzeciaganie() {
+  if (!przeciaganie) return;
+  przeciaganie.li.classList.remove("przeciagany");
+  przeciaganie.li.style.transform = "";
+  document.body.classList.remove("przeciaganie");
+  oznaczCel(null);
+  przeciaganie = null;
+}
+
+document.addEventListener("pointerdown", (zdarzenie) => {
+  const li = zdarzenie.target.closest?.("#widok li[data-przeciagnij]");
+  if (!li || zdarzenie.button !== 0 || zdarzenie.target.closest("button, a, select, input")) return;
+  if (zdarzenie.pointerType !== "mouse" && !zdarzenie.target.closest(".uchwyt")) return;
+  przeciaganie = { li, id: li.dataset.przeciagnij, x: zdarzenie.clientX, y: zdarzenie.clientY, ruszono: false, pointerId: zdarzenie.pointerId };
+});
+
+document.addEventListener("pointermove", (zdarzenie) => {
+  const p = przeciaganie;
+  if (!p || zdarzenie.pointerId !== p.pointerId) return;
+  if (!p.ruszono) {
+    if (Math.hypot(zdarzenie.clientX - p.x, zdarzenie.clientY - p.y) < 6) return;
+    p.ruszono = true;
+    p.li.classList.add("przeciagany");
+    document.body.classList.add("przeciaganie");
+  }
+  zdarzenie.preventDefault();
+  p.li.style.transform = `translate(${zdarzenie.clientX - p.x}px, ${zdarzenie.clientY - p.y}px)`;
+  // Przewijanie przy brzegu okna, żeby dało się przeciągnąć do dalszego dnia.
+  const brzeg = 60;
+  if (zdarzenie.clientY < brzeg) window.scrollBy(0, -12);
+  else if (zdarzenie.clientY > window.innerHeight - brzeg) window.scrollBy(0, 12);
+  oznaczCel(celUpuszczenia(zdarzenie.clientX, zdarzenie.clientY));
+});
+
+document.addEventListener("pointerup", (zdarzenie) => {
+  const p = przeciaganie;
+  if (!p || zdarzenie.pointerId !== p.pointerId) return;
+  const cel = p.ruszono ? celUpuszczenia(zdarzenie.clientX, zdarzenie.clientY) : null;
+  const idPodrozy = podrozPlanu(p.li);
+  const id = p.id;
+  zakonczPrzeciaganie();
+  if (!cel || !idPodrozy) return;
+  zmienPlan(wstawDoDnia(stan, idPodrozy, id, cel.dzien, cel.przed?.dataset.przeciagnij ?? null), () =>
+    document.querySelector(`#widok li[data-przeciagnij="${CSS.escape(id)}"]`)?.querySelector("button:not(:disabled)"));
+});
+
+document.addEventListener("pointercancel", zakonczPrzeciaganie);
 
 /** ×: punkt znika z podróży, zapis miejsca zostaje (N2). Fokus na × kolejnego punktu tej listy albo na jej nagłówek. */
 function usunPunktZPodrozy(cel) {
@@ -693,7 +749,7 @@ document.addEventListener("change", (zdarzenie) => {
     // Wybór z listy wpisuje kierunek do pola (F04, pkt 3).
     const pole = oknoFormularza.querySelector("#pole-kierunek");
     if (pole) pole.value = cel.value;
-  } else if (cel.dataset.zmiana === "przypisz" || cel.dataset.zmiana === "przenies") zmienDzien(cel);
+  }
   else if (cel.dataset.zmiana === "wybierz-miejsce") wybierzDoDodania(cel);
   else if (cel.dataset.zmiana === "filtr") zmienFiltrSzukania(cel);
   else if (cel.dataset.zmiana === "pokaz-mapa") pokazNaMapie(cel);
